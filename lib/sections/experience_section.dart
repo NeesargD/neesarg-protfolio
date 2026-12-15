@@ -19,31 +19,38 @@ class ExperienceSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(index: '04', label: 'Experience'),
-          const SizedBox(height: 44),
+          const SectionHeader('Experience'),
+          SizedBox(height: Responsive.isMobile(context) ? 12 : 36),
           Reveal(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(
-                    ResumeData.company,
-                    style: AppText.sans(
-                      size: Responsive.value(context,
-                          mobile: 16, tablet: 18, desktop: 20),
-                      weight: FontWeight.w600,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ResumeData.company.toUpperCase(),
+                        style: Responsive.isMobile(context)
+                            ? AppText.display(size: 27, height: 1.1)
+                            : AppText.sans(size: 20, weight: FontWeight.w600),
+                      ),
+                      if (Responsive.isMobile(context)) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          ResumeData.companyRole.replaceAll(' · ', ', '),
+                          style: AppText.label(size: 16),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
                 if (!Responsive.isMobile(context))
-                  Text(
-                    ResumeData.companyRole,
-                    style: AppText.mono(size: 12),
-                  ),
+                  Text(ResumeData.companyRole, style: AppText.label(size: 14)),
               ],
             ),
           ),
-          const SizedBox(height: 48),
+          SizedBox(height: Responsive.isMobile(context) ? 24 : 48),
           for (final item in ResumeData.experience)
             Reveal(offset: 32, child: _ExperienceRow(item: item)),
         ],
@@ -61,7 +68,8 @@ class _ExperienceRow extends StatefulWidget {
 }
 
 class _ExperienceRowState extends State<_ExperienceRow> {
-  bool _open = false;
+  // The first project starts open, so there is something to read at once.
+  late bool _open = widget.item == ResumeData.experience.first;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +77,7 @@ class _ExperienceRowState extends State<_ExperienceRow> {
     final isMobile = Responsive.isMobile(context);
     final titleSize = Responsive.value(
       context,
-      mobile: 34.0,
+      mobile: 25.0,
       tablet: 52.0,
       desktop: 74.0,
     );
@@ -89,20 +97,17 @@ class _ExperienceRowState extends State<_ExperienceRow> {
           duration: const Duration(milliseconds: 300),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: AppColors.line)),
-            color: _open
+            color: _open && !isMobile
                 ? AppColors.ink.withValues(alpha: 0.02)
                 : Colors.transparent,
           ),
           padding: EdgeInsets.symmetric(
-            vertical: isMobile ? 22 : 30,
-            horizontal: _open ? (isMobile ? 4 : 16) : 0,
+            vertical: isMobile ? 16 : 30,
+            horizontal: _open && !isMobile ? 16 : 0,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _header(titleSize, isMobile),
-              _expandable(isMobile),
-            ],
+            children: [_header(titleSize, isMobile), _expandable(isMobile)],
           ),
         ),
       ),
@@ -118,7 +123,7 @@ class _ExperienceRowState extends State<_ExperienceRow> {
             width: 70,
             child: Text(
               widget.item.index,
-              style: AppText.mono(
+              style: AppText.label(
                 size: 14,
                 color: _open ? AppColors.accent : AppColors.faint,
               ),
@@ -135,16 +140,25 @@ class _ExperienceRowState extends State<_ExperienceRow> {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Flexible(
-                  child: Text(
-                    widget.item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.display(
-                      size: titleSize,
-                      weight: FontWeight.w600,
-                      letterSpacing: -titleSize * 0.02,
-                      color: _open ? AppColors.accent : AppColors.ink,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.item.title.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.display(
+                          size: titleSize,
+                          height: isMobile ? 1.15 : 0.95,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                      if (isMobile)
+                        Text(
+                          widget.item.subtitle,
+                          style: AppText.label(size: 15),
+                        ),
+                    ],
                   ),
                 ),
                 if (!isMobile) ...[
@@ -180,15 +194,13 @@ class _ExperienceRowState extends State<_ExperienceRow> {
       curve: Curves.easeOutCubic,
       alignment: Alignment.topLeft,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: _open ? double.infinity : 0,
-        ),
+        constraints: BoxConstraints(maxHeight: _open ? double.infinity : 0),
         child: AnimatedOpacity(
           opacity: _open ? 1 : 0,
           duration: const Duration(milliseconds: 300),
           child: Padding(
             padding: EdgeInsets.only(
-              top: 24,
+              top: isMobile ? 16 : 24,
               left: isMobile ? 0 : 70,
               right: isMobile ? 0 : 80,
               bottom: 12,
@@ -207,7 +219,7 @@ class _ExperienceRowState extends State<_ExperienceRow> {
                           width: 6,
                           height: 6,
                           decoration: BoxDecoration(
-                            color: AppColors.accent,
+                            color: AppColors.lineStrong,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -215,7 +227,7 @@ class _ExperienceRowState extends State<_ExperienceRow> {
                           child: Text(
                             b,
                             style: AppText.sans(
-                              size: isMobile ? 15 : 17,
+                              size: isMobile ? 16 : 17,
                               height: 1.5,
                               color: AppColors.muted,
                             ),
@@ -246,16 +258,14 @@ class _Tag extends StatelessWidget {
       duration: const Duration(milliseconds: 260),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(100),
-        border: Border.all(
-          color: active ? AppColors.accent : AppColors.line,
-        ),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: active ? AppColors.ink : AppColors.line),
       ),
       child: Text(
         label,
-        style: AppText.mono(
-          size: 11,
-          color: active ? AppColors.accent : AppColors.muted,
+        style: AppText.label(
+          size: 14,
+          color: active ? AppColors.ink : AppColors.muted,
         ),
       ),
     );

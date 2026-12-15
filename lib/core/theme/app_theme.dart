@@ -20,17 +20,14 @@ class AppTheme {
         secondary: p.accentSoft,
         onSurface: p.ink,
       ),
-      textTheme: base.textTheme.apply(
-        bodyColor: p.ink,
-        displayColor: p.ink,
-      ),
+      textTheme: base.textTheme.apply(bodyColor: p.ink, displayColor: p.ink),
       textSelectionTheme: TextSelectionThemeData(
         selectionColor: p.accent,
         cursorColor: p.accent,
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(color: p.surface),
-        textStyle: AppText.mono(color: p.ink, size: 12),
+        textStyle: AppText.label(color: p.ink, size: 12),
       ),
     );
   }

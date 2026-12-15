@@ -12,12 +12,16 @@ import '../core/utils/responsive.dart';
 import '../widgets/cursor/cursor_region.dart';
 import '../widgets/reveal.dart';
 import '../widgets/section_header.dart';
+import 'work_mobile.dart';
 
 /// "Selected Work" — a focused coverflow walkthrough of real, shipped App Store
 /// apps. One app is in sharp focus; neighbours scale down and dim. Auto-advances
 /// (pauses on hover/drag, stops off-screen) and each card links to its listing.
 class WorkSection extends StatelessWidget {
   const WorkSection({super.key});
+
+  static Future<void> _open(WorkProject project) =>
+      launchUrl(Uri.parse(project.url), mode: LaunchMode.externalApplication);
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +30,7 @@ class WorkSection extends StatelessWidget {
     final gutter = Responsive.gutter(context);
     final vPad = Responsive.value<double>(
       context,
-      mobile: 70,
+      mobile: 48,
       tablet: 105,
       desktop: 140,
     );
@@ -46,23 +50,26 @@ class WorkSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SectionHeader(index: '03', label: 'Selected Work'),
-                    const SizedBox(height: 44),
+                    const SizedBox(width: double.infinity),
+                    const SectionHeader('Selected Work'),
+                    SizedBox(height: isMobile ? 12 : 24),
                     Reveal(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Things I’ve shipped.',
+                            'THINGS I’VE SHIPPED',
                             style: AppText.display(
-                              size: Responsive.value(context,
-                                  mobile: 34, tablet: 52, desktop: 68),
-                              weight: FontWeight.w600,
-                              height: 0.98,
-                              letterSpacing: -1.5,
+                              size: Responsive.value(
+                                context,
+                                mobile: 36,
+                                tablet: 52,
+                                desktop: 68,
+                              ),
+                              height: 1.05,
                             ),
                           ),
-                          const SizedBox(height: 18),
+                          SizedBox(height: isMobile ? 10 : 18),
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 520),
                             child: Text(
@@ -70,9 +77,10 @@ class WorkSection extends StatelessWidget {
                               'platform of connected apps, plus retail at '
                               'national scale.',
                               style: AppText.sans(
-                                  size: 16,
-                                  height: 1.55,
-                                  color: AppColors.muted),
+                                size: 16,
+                                height: 1.55,
+                                color: AppColors.muted,
+                              ),
                             ),
                           ),
                         ],
@@ -83,8 +91,8 @@ class WorkSection extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(height: isMobile ? 36 : 56),
-          const _WorkCarousel(),
+          SizedBox(height: isMobile ? 26 : 56),
+          if (isMobile) WorkMobile(onOpen: _open) else const _WorkCarousel(),
         ],
       ),
     );
@@ -114,7 +122,8 @@ class _WorkCarouselState extends State<_WorkCarousel> {
     super.initState();
     _controller = PageController(
       initialPage: 0,
-      viewportFraction: 0.78, // overridden per-breakpoint in didChangeDependencies
+      viewportFraction:
+          0.78, // overridden per-breakpoint in didChangeDependencies
     );
   }
 
@@ -129,10 +138,7 @@ class _WorkCarouselState extends State<_WorkCarousel> {
     if (vf != _vf) {
       _vf = vf;
       final old = _controller;
-      _controller = PageController(
-        initialPage: _active,
-        viewportFraction: vf,
-      );
+      _controller = PageController(initialPage: _active, viewportFraction: vf);
       // Dispose the previous one after this frame.
       WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
     }
@@ -383,7 +389,7 @@ class _CardState extends State<_Card> {
             border: Border.all(color: AppColors.lineStrong),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.5),
+                color: Colors.black.withValues(alpha: 0.22),
                 blurRadius: 44,
                 spreadRadius: -10,
                 offset: const Offset(0, 24),
@@ -399,7 +405,9 @@ class _CardState extends State<_Card> {
                   shots[i],
                   fit: BoxFit.cover,
                   alignment: Alignment.topCenter,
-                  cacheWidth: (shotW * 2).round(),
+                  cacheWidth: (shotW * MediaQuery.devicePixelRatioOf(context))
+                      .round(),
+                  filterQuality: FilterQuality.medium,
                   errorBuilder: (_, _, _) =>
                       _ShotPlaceholder(label: widget.project.name),
                 ),
@@ -466,8 +474,9 @@ class _Details extends StatelessWidget {
     final gutter = Responsive.gutter(context);
 
     final text = Column(
-      crossAxisAlignment:
-          isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: isMobile
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         _TagPill(label: project.tag),
         const SizedBox(height: 16),
@@ -491,13 +500,9 @@ class _Details extends StatelessWidget {
                 : CrossAxisAlignment.start,
             children: [
               Text(
-                project.name,
+                project.name.toUpperCase(),
                 textAlign: isMobile ? TextAlign.center : TextAlign.start,
-                style: AppText.display(
-                  size: isMobile ? 30 : 40,
-                  weight: FontWeight.w600,
-                  letterSpacing: -1,
-                ),
+                style: AppText.display(size: isMobile ? 30 : 40),
               ),
               const SizedBox(height: 14),
               ConstrainedBox(
@@ -506,7 +511,10 @@ class _Details extends StatelessWidget {
                   project.blurb,
                   textAlign: isMobile ? TextAlign.center : TextAlign.start,
                   style: AppText.sans(
-                      size: 15.5, height: 1.55, color: AppColors.muted),
+                    size: 15.5,
+                    height: 1.55,
+                    color: AppColors.muted,
+                  ),
                 ),
               ),
             ],
@@ -582,10 +590,12 @@ class _Controls extends StatelessWidget {
           children: [
             Text(
               (index + 1).toString().padLeft(2, '0'),
-              style: AppText.mono(size: 13, color: AppColors.ink),
+              style: AppText.label(size: 13, color: AppColors.ink),
             ),
-            Text(' / ${total.toString().padLeft(2, '0')}',
-                style: AppText.mono(size: 13, color: AppColors.faint)),
+            Text(
+              ' / ${total.toString().padLeft(2, '0')}',
+              style: AppText.label(size: 13, color: AppColors.faint),
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -636,9 +646,9 @@ class _ArrowButtonState extends State<_ArrowButton> {
           height: 54,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: _hover ? AppColors.accent : Colors.transparent,
+            color: _hover ? AppColors.ink : Colors.transparent,
             border: Border.all(
-              color: _hover ? AppColors.accent : AppColors.lineStrong,
+              color: _hover ? AppColors.ink : AppColors.lineStrong,
             ),
           ),
           child: Icon(
@@ -677,9 +687,9 @@ class _AppStoreButtonState extends State<_AppStoreButton> {
           curve: AppMotion.soft,
           padding: const EdgeInsets.fromLTRB(22, 14, 16, 14),
           decoration: BoxDecoration(
-            color: _hover ? AppColors.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(100),
-            border: Border.all(color: AppColors.accent, width: 1.4),
+            color: _hover ? AppColors.ink : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: AppColors.lineStrong),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -693,9 +703,11 @@ class _AppStoreButtonState extends State<_AppStoreButton> {
                 ),
               ),
               const SizedBox(width: 12),
-              Icon(Icons.arrow_outward,
-                  size: 18,
-                  color: _hover ? AppColors.background : AppColors.accent),
+              Icon(
+                Icons.arrow_outward,
+                size: 18,
+                color: _hover ? AppColors.background : AppColors.ink,
+              ),
             ],
           ),
         ),
@@ -730,7 +742,7 @@ class _IconBadge extends StatelessWidget {
         child: Image.asset(
           asset,
           fit: BoxFit.cover,
-          cacheWidth: 120,
+          filterQuality: FilterQuality.medium,
           errorBuilder: (_, _, _) => ColoredBox(color: AppColors.surface),
         ),
       ),
@@ -748,12 +760,12 @@ class _TagPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(100),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AppColors.line),
       ),
       child: Text(
-        label,
-        style: AppText.mono(size: 11, color: AppColors.muted),
+        label.replaceAll(' · ', ', '),
+        style: AppText.label(size: 14, color: AppColors.muted),
       ),
     );
   }
@@ -771,7 +783,7 @@ class _ShotPlaceholder extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [const Color(0xFF17150F), AppColors.background],
+          colors: [AppColors.surface, AppColors.background],
         ),
       ),
       child: Center(

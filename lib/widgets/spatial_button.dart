@@ -10,15 +10,22 @@ import 'magnetic.dart';
 /// Opens the walk-in 3D world (web/spatial) in this tab. Names index.html
 /// explicitly because `flutter run` does not serve directory indexes.
 Future<void> openSpatialWorld() => launchUrl(
-      Uri.base.resolve('spatial/index.html'),
-      webOnlyWindowName: '_self',
-    );
+  Uri.base.resolve('spatial/index.html'),
+  webOnlyWindowName: '_self',
+);
 
 /// The way into the 3D world: a solid accent pill.
 class SpatialButton extends StatefulWidget {
-  const SpatialButton({super.key, this.label = 'Walk through it in 3D'});
+  const SpatialButton({
+    super.key,
+    this.label = 'Walk through it in 3D',
+    this.palette,
+  });
 
   final String label;
+
+  /// Overrides the page palette, for use on pictures that ignore the theme.
+  final AppPalette? palette;
 
   @override
   State<SpatialButton> createState() => _SpatialButtonState();
@@ -30,7 +37,8 @@ class _SpatialButtonState extends State<SpatialButton> {
   @override
   Widget build(BuildContext context) {
     context.watchTheme();
-    const onAccent = Color(0xFF170702);
+    final p = widget.palette ?? context.palette;
+    final onAccent = p.background;
     return Magnetic(
       child: Semantics(
         button: true,
@@ -49,13 +57,13 @@ class _SpatialButtonState extends State<SpatialButton> {
               height: 52,
               padding: const EdgeInsets.symmetric(horizontal: 22),
               decoration: BoxDecoration(
-                color: _hover ? AppColors.accentSoft : AppColors.accent,
-                borderRadius: BorderRadius.circular(100),
+                color: _hover ? p.accentSoft : p.accent,
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.view_in_ar, size: 19, color: onAccent),
+                  Icon(Icons.view_in_ar, size: 19, color: onAccent),
                   const SizedBox(width: 11),
                   Text(
                     widget.label,

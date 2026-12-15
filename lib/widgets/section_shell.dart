@@ -19,7 +19,7 @@ class SectionShell extends StatelessWidget {
     final gutter = Responsive.gutter(context);
     final vPad = Responsive.value(
       context,
-      mobile: verticalPadding * 0.5,
+      mobile: verticalPadding * 0.34,
       tablet: verticalPadding * 0.75,
       desktop: verticalPadding,
     );

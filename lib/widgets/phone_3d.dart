@@ -8,12 +8,11 @@ import 'package:visibility_detector/visibility_detector.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/responsive.dart';
 import 'cursor/cursor_controller.dart';
-import 'hero_metrics.dart';
-import 'mobile_preview.dart';
+import 'phone_home.dart';
 
 /// A realistic phone as a true 3D object (Matrix4 perspective). At rest it sits
-/// to the RIGHT, angled, lit and cursor-reactive, its screen showing a looping
-/// mobile preview of the portfolio. As [progress] grows (driven by scroll) it
+/// to the RIGHT, angled, lit and cursor-reactive, its screen showing the
+/// nine shipped apps. As [progress] grows (driven by scroll) it
 /// swings to centre, faces the viewer and zooms in — so its screen fills the
 /// viewport and hands off to the real (mobile-framed) page.
 class Phone3D extends StatefulWidget {
@@ -98,11 +97,10 @@ class _Phone3DState extends State<Phone3D> with SingleTickerProviderStateMixin {
     final vp = MediaQuery.sizeOf(context);
     final isMobile = Responsive.isMobile(context);
     final isTablet = Responsive.isTablet(context);
-    // Mobile: whatever is left between the eyebrow and the headline.
-    const mobileTop = 136.0;
+    // Mobile: a large phone in the flow of the page, as wide as it can be
+    // without crowding. Desktop: a layer that fills the viewport.
     final phoneH = isMobile
-        ? (vp.height - mobileTop - HeroMetrics.mobileTextBlock(vp))
-            .clamp(170.0, vp.height * 0.42)
+        ? min(vp.width * 0.64, 300.0) * 2.05
         : min(vp.height * 0.62, vp.width * 0.62);
     final phoneW = phoneH / 2.05;
     final p = widget.progress;
@@ -110,45 +108,41 @@ class _Phone3DState extends State<Phone3D> with SingleTickerProviderStateMixin {
     final posP = _ss(0.0, 0.62, p);
     final scale = lerpDouble(0.96, 2.5, p * p)!;
 
-    // Rest pose: centre-right (desktop, above the intro); lower-centre (mobile,
-    // below the headline so it never overlaps the text).
-    final rest =
-        isMobile
-            ? Alignment(0, mobileTop / ((vp.height - phoneH) / 2) - 1)
-            : Alignment(isTablet ? 0.94 : 0.62, isTablet ? -0.3 : -0.16);
+    // Rest pose on desktop: centre-right, above the intro.
+    final rest = Alignment(isTablet ? 0.94 : 0.62, isTablet ? -0.3 : -0.16);
     final align = Alignment.lerp(rest, Alignment.center, posP)!;
 
     return VisibilityDetector(
       key: const ValueKey('phone3d'),
       onVisibilityChanged: _onVisibility,
-      child: Align(
-        alignment: align,
-        child: AnimatedBuilder(
-          animation: _tick,
-          builder: (context, _) {
-            final sway = sin(_t * 0.6);
-            final rotY = (1 - faceP) * (-0.42 + sway * 0.06 + _cx * 0.3);
-            final rotX = (1 - faceP) * (0.12 + _cy * 0.16 - sway * 0.03);
-            final m = Matrix4.identity()
-              ..setEntry(3, 2, 0.0013)
-              ..rotateX(rotX)
-              ..rotateY(rotY)
-              ..scaleByDouble(scale, scale, 1, 1);
-            return Transform(
-              transform: m,
-              alignment: Alignment.center,
-              child: _PhoneBody(
-                width: phoneW,
-                height: phoneH,
-                rotY: rotY,
-                glow: lerpDouble(0.18, 0.5, p)!,
-              ),
-            );
-          },
-        ),
-      ),
+      child: isMobile
+          ? _posed(phoneW, phoneH, 1, faceP)
+          : Align(
+              alignment: align,
+              child: _posed(phoneW, phoneH, scale, faceP),
+            ),
     );
   }
+
+  Widget _posed(double w, double h, double scale, double faceP) =>
+      AnimatedBuilder(
+        animation: _tick,
+        builder: (context, child) {
+          final sway = sin(_t * 0.6);
+          final rotY = (1 - faceP) * (-0.42 + sway * 0.06 + _cx * 0.3);
+          final rotX = (1 - faceP) * (0.12 + _cy * 0.16 - sway * 0.03);
+          final m = Matrix4.identity()
+            ..setEntry(3, 2, 0.0013)
+            ..rotateX(rotX)
+            ..rotateY(rotY)
+            ..scaleByDouble(scale, scale, 1, 1);
+          return Transform(
+            transform: m,
+            alignment: Alignment.center,
+            child: _PhoneBody(width: w, height: h, rotY: rotY),
+          );
+        },
+      );
 }
 
 class _PhoneBody extends StatelessWidget {
@@ -156,13 +150,11 @@ class _PhoneBody extends StatelessWidget {
     required this.width,
     required this.height,
     required this.rotY,
-    required this.glow,
   });
 
   final double width;
   final double height;
   final double rotY;
-  final double glow;
 
   @override
   Widget build(BuildContext context) {
@@ -176,20 +168,15 @@ class _PhoneBody extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2A2A2E), Color(0xFF0C0C0E)],
+          colors: [Color(0xFF5B5C62), Color(0xFF141416)],
         ),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.55),
+            color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 44,
             spreadRadius: -16,
             offset: const Offset(0, 32),
-          ),
-          BoxShadow(
-            color: AppColors.accent.withValues(alpha: glow),
-            blurRadius: 52,
-            spreadRadius: -22,
           ),
         ],
       ),
@@ -203,9 +190,12 @@ class _PhoneBody extends StatelessWidget {
             // rewraps on small screens.
             FittedBox(
               child: SizedBox(
-                width: 272,
-                height: 272 * (height - bezel * 2) / (width - bezel * 2),
-                child: const MobilePreview(),
+                width: PhoneHome.width,
+                height:
+                    PhoneHome.width *
+                    (height - bezel * 2) /
+                    (width - bezel * 2),
+                child: const PhoneHome(),
               ),
             ),
             // Notch.

@@ -23,8 +23,8 @@ class AuroraBackground extends StatelessWidget {
                   center: const Alignment(-0.45, -0.35),
                   radius: 0.95,
                   colors: [
-                    AppColors.accent.withValues(alpha: 0.16),
-                    AppColors.accent.withValues(alpha: 0),
+                    AppColors.ink.withValues(alpha: 0.05),
+                    AppColors.ink.withValues(alpha: 0),
                   ],
                 ),
               ),
@@ -35,8 +35,8 @@ class AuroraBackground extends StatelessWidget {
                   center: const Alignment(0.6, 0.35),
                   radius: 0.75,
                   colors: [
-                    AppColors.accentSoft.withValues(alpha: 0.08),
-                    AppColors.accentSoft.withValues(alpha: 0),
+                    AppColors.ink.withValues(alpha: 0.035),
+                    AppColors.ink.withValues(alpha: 0),
                   ],
                 ),
               ),

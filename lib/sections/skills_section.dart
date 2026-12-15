@@ -15,24 +15,28 @@ class SkillsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.watchTheme();
+    final isMobile = Responsive.isMobile(context);
     return SectionShell(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(index: '02', label: 'Capabilities'),
-          const SizedBox(height: 56),
+          const SectionHeader('Capabilities'),
+          SizedBox(height: isMobile ? 12 : 24),
           Reveal(
             child: Text(
-              'The stack I build with.',
+              'THE STACK I BUILD WITH',
               style: AppText.display(
-                size: Responsive.value(context,
-                    mobile: 32, tablet: 44, desktop: 56),
-                weight: FontWeight.w600,
-                letterSpacing: -1.5,
+                size: Responsive.value(
+                  context,
+                  mobile: 33,
+                  tablet: 44,
+                  desktop: 56,
+                ),
+                height: 1.05,
               ),
             ),
           ),
-          const SizedBox(height: 64),
+          SizedBox(height: isMobile ? 24 : 56),
           ...[
             for (var i = 0; i < ResumeData.skillGroups.length; i++)
               Reveal(
@@ -61,12 +65,45 @@ class _SkillGroupRow extends StatelessWidget {
 
     final title = Text(
       group.title,
-      style: AppText.mono(
-        size: 13,
-        color: AppColors.accent,
+      style: AppText.label(
+        size: 15,
+        color: AppColors.muted,
         weight: FontWeight.w600,
       ),
     );
+
+    // Phones: a wall of pills is slow to read, so the names run as text.
+    if (isMobile) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.line)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            title,
+            const SizedBox(height: 6),
+            // One text per skill, so "CI/CD" and friends never split.
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final s in group.skills)
+                  Text(
+                    s == group.skills.last ? s : '$s,',
+                    style: AppText.sans(
+                      size: 18,
+                      height: 1.5,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
 
     final chips = Wrap(
       spacing: 12,
@@ -79,23 +116,16 @@ class _SkillGroupRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(color: AppColors.line),
-          bottom: isLast
-              ? BorderSide(color: AppColors.line)
-              : BorderSide.none,
+          bottom: isLast ? BorderSide(color: AppColors.line) : BorderSide.none,
         ),
       ),
-      child: isMobile
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [title, const SizedBox(height: 18), chips],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 240, child: title),
-                Expanded(child: chips),
-              ],
-            ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 240, child: title),
+          Expanded(child: chips),
+        ],
+      ),
     );
   }
 }
@@ -123,17 +153,17 @@ class _SkillChipState extends State<_SkillChip> {
           curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
           decoration: BoxDecoration(
-            color: _hover ? AppColors.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(100),
+            color: _hover ? AppColors.ink : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
             border: Border.all(
-              color: _hover ? AppColors.accent : AppColors.lineStrong,
+              color: _hover ? AppColors.ink : AppColors.lineStrong,
             ),
           ),
           child: Text(
             widget.label,
             style: AppText.sans(
               size: 15,
-              weight: FontWeight.w500,
+              weight: FontWeight.w600,
               color: _hover ? AppColors.background : AppColors.ink,
             ),
           ),

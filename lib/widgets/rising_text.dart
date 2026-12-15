@@ -41,15 +41,16 @@ class _RisingLinesState extends State<RisingLines>
   }
 
   void _buildController() {
-    final total = widget.startDelay +
+    final total =
+        widget.startDelay +
         widget.lineDuration +
         widget.stagger * (widget.lines.length - 1).clamp(0, 999);
     _controller = AnimationController(vsync: this, duration: total);
 
     final totalMs = total.inMilliseconds;
     _animations = List.generate(widget.lines.length, (i) {
-      final startMs = widget.startDelay.inMilliseconds +
-          widget.stagger.inMilliseconds * i;
+      final startMs =
+          widget.startDelay.inMilliseconds + widget.stagger.inMilliseconds * i;
       final endMs = startMs + widget.lineDuration.inMilliseconds;
       return CurvedAnimation(
         parent: _controller,
@@ -85,8 +86,8 @@ class _RisingLinesState extends State<RisingLines>
     final align = widget.textAlign == TextAlign.center
         ? CrossAxisAlignment.center
         : widget.textAlign == TextAlign.end
-            ? CrossAxisAlignment.end
-            : CrossAxisAlignment.start;
+        ? CrossAxisAlignment.end
+        : CrossAxisAlignment.start;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -94,6 +95,7 @@ class _RisingLinesState extends State<RisingLines>
       children: [
         for (var i = 0; i < widget.lines.length; i++)
           ClipRect(
+            clipper: _LineMask((widget.style.fontSize ?? 100) * 0.24),
             child: AnimatedBuilder(
               animation: _animations[i],
               builder: (context, child) {
@@ -113,4 +115,17 @@ class _RisingLinesState extends State<RisingLines>
       ],
     );
   }
+}
+
+/// Masks a line while it rises, leaving room below for descenders.
+class _LineMask extends CustomClipper<Rect> {
+  const _LineMask(this.below);
+  final double below;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-below, -below, size.width + below, size.height + below);
+
+  @override
+  bool shouldReclip(_LineMask old) => old.below != below;
 }

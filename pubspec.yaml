@@ -36,7 +36,6 @@ dependencies:
   cupertino_icons: ^1.0.8
 
   # Typography — editorial serif + modern grotesque, loaded at runtime.
-  google_fonts: ^6.2.1
   # Declarative, high-performance animation primitives (staggered reveals, etc.).
   flutter_animate: ^4.5.2
   # Fires callbacks when a widget enters/leaves the viewport — drives scroll reveals.
@@ -69,8 +68,21 @@ flutter:
   # Work-gallery screenshots. Drop files into assets/work/ (see its README).
   assets:
     - assets/work/
-    - assets/me.jpg
     - assets/spatial/
+
+  # Bundled (SIL Open Font License 1.1) so text is right from the first frame.
+  fonts:
+    - family: BarlowCondensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-ExtraBoldItalic.ttf
+          weight: 800
+          style: italic
+    - family: TitilliumWeb
+      fonts:
+        - asset: assets/fonts/TitilliumWeb-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/TitilliumWeb-SemiBold.ttf
+          weight: 600
 
   # To add assets to your application, add an assets section, like this:
   # assets:

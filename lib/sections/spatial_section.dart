@@ -16,9 +16,9 @@ class SpatialSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SectionShell(
-        verticalPadding: 60,
-        child: Reveal(child: _SpatialWindow()),
-      );
+    verticalPadding: 60,
+    child: Reveal(child: _SpatialWindow()),
+  );
 }
 
 class _SpatialWindow extends StatefulWidget {
@@ -33,20 +33,24 @@ class _SpatialWindowState extends State<_SpatialWindow> {
   Offset _look = Offset.zero;
 
   void _aim(Offset local, Size size) => setState(
-        () => _look = Offset(
-          local.dx / size.width * 2 - 1,
-          local.dy / size.height * 2 - 1,
-        ),
-      );
+    () => _look = Offset(
+      local.dx / size.width * 2 - 1,
+      local.dy / size.height * 2 - 1,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final isMobile = Responsive.isMobile(context);
     final still = MotionPrefs.reduced(context);
-    final height =
-        Responsive.value<double>(context, mobile: 500, tablet: 480, desktop: 580);
-    // The view behind the glass is always night, whichever theme is on.
-    const ink = kDarkPalette;
+    final height = Responsive.value<double>(
+      context,
+      mobile: 560,
+      tablet: 480,
+      desktop: 580,
+    );
+    // The view behind the glass is always white, whichever theme is on.
+    const ink = kLightPalette;
 
     return LayoutBuilder(
       builder: (context, box) {
@@ -66,24 +70,32 @@ class _SpatialWindowState extends State<_SpatialWindow> {
                 ..rotateY(look.dx * 0.05),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(isMobile ? 28 : 40),
-                child: SizedBox(
+                child: Container(
                   height: height,
                   width: double.infinity,
+                  foregroundDecoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(isMobile ? 28 : 40),
+                    border: Border.all(color: ink.line),
+                  ),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       Transform.translate(
-                        offset: look * -26 +
-                            Offset(isMobile ? 0 : size.width * 0.1, 0),
+                        offset:
+                            look * -26 +
+                            (isMobile ? const Offset(0, -20) : Offset.zero),
                         child: Transform.scale(
-                          scale: isMobile ? 1.12 : 1.3,
+                          scale: 1.08,
                           child: Image.asset(
-                            'assets/spatial/storm.jpg',
+                            isMobile
+                                ? 'assets/spatial/world_tall.jpg'
+                                : 'assets/spatial/world.jpg',
+                            filterQuality: FilterQuality.medium,
                             fit: BoxFit.cover,
-                            alignment: const Alignment(0.2, 0),
+                            alignment: Alignment(isMobile ? 0 : 0.2, 0),
                             semanticLabel:
-                                'A tornado of glowing points over dark water, '
-                                'labelled 5.3M',
+                                'A red racing car on the grid under five red '
+                                'start lights',
                           ),
                         ),
                       ),
@@ -96,9 +108,11 @@ class _SpatialWindowState extends State<_SpatialWindow> {
                             end: isMobile
                                 ? Alignment.topCenter
                                 : const Alignment(0.35, 0),
-                            stops: isMobile ? const [0.3, 0.8] : null,
+                            stops: isMobile
+                                ? const [0.34, 0.66]
+                                : const [0.66, 1],
                             colors: [
-                              ink.background.withValues(alpha: 0.92),
+                              ink.background.withValues(alpha: 0.97),
                               ink.background.withValues(alpha: 0),
                             ],
                           ),
@@ -113,37 +127,45 @@ class _SpatialWindowState extends State<_SpatialWindow> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 520),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 520,
+                                ),
                                 child: Text(
-                                  'The same work, as a place.',
+                                  'ONE LAP OF MY WORK',
                                   style: AppText.display(
-                                    size: Responsive.value(context,
-                                        mobile: 38, tablet: 52, desktop: 68),
+                                    size: Responsive.value(
+                                      context,
+                                      mobile: 38,
+                                      tablet: 52,
+                                      desktop: 68,
+                                    ),
                                     height: 1,
-                                    letterSpacing: -1.5,
                                     color: ink.ink,
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 18),
                               ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 430),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 430,
+                                ),
                                 child: Text(
-                                  'Pick the apps up. Sort 5.3 million crash '
-                                  'reports. Untangle 26 modules. It runs in '
+                                  'Five lights, then go. Pick the apps up, sort 5.3 million crash '
+                                  'reports and untangle 26 modules. It runs in '
                                   'this browser, in VR, and in AR on your '
                                   'own table.',
                                   style: AppText.sans(
-                                    size: isMobile ? 15 : 17,
+                                    size: isMobile ? 16 : 17,
                                     height: 1.55,
-                                    color: const Color(0xFFD8D1C6),
+                                    color: ink.muted,
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 26),
-                              const SpatialButton(label: 'Step inside'),
+                              const SpatialButton(
+                                label: 'Step inside',
+                                palette: kLightPalette,
+                              ),
                             ],
                           ),
                         ),

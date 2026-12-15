@@ -14,9 +14,9 @@ void main() {
   });
 
   test('every asset the 3D world loads exists', () {
-    final paths = RegExp(r'assets/work/[\w.]+')
-        .allMatches(buildSpatialData())
-        .map((m) => m[0]!);
+    final paths = RegExp(
+      r'assets/work/[\w.]+',
+    ).allMatches(buildSpatialData()).map((m) => m[0]!);
     expect(paths, isNotEmpty);
     for (final p in paths) {
       expect(File(p).existsSync(), isTrue, reason: p);

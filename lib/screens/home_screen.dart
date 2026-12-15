@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/data/resume_data.dart';
@@ -8,6 +9,7 @@ import '../core/utils/responsive.dart';
 import '../sections/about_section.dart';
 import '../sections/contact_section.dart';
 import '../sections/experience_section.dart';
+import '../sections/hero_mobile.dart';
 import '../sections/hero_section.dart';
 import '../sections/nav_bar.dart';
 import '../sections/skills_section.dart';
@@ -15,7 +17,7 @@ import '../sections/spatial_section.dart';
 import '../sections/work_section.dart';
 import '../widgets/cursor/cursor_controller.dart';
 import '../widgets/cursor/custom_cursor_layer.dart';
-import '../widgets/grain_overlay.dart';
+import '../widgets/kerb.dart';
 import 'intro_loader.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -40,8 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   bool _scrolled = false;
   // Coming back from the 3D world: skip the intro, they have seen it.
-  static final bool _returning =
-      Uri.base.queryParameters['from'] == 'spatial';
+  static final bool _returning = Uri.base.queryParameters['from'] == 'spatial';
   bool _heroPlay = _returning;
   bool _showLoader = !_returning;
 
@@ -65,11 +66,15 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _scrollTo(GlobalKey key) async {
     final ctx = key.currentContext;
     if (ctx == null) return;
-    await Scrollable.ensureVisible(
-      ctx,
+    // Phones have a bar across the top, so stop short enough to clear it.
+    final clear = Responsive.isMobile(context) ? 36.0 : 0.0;
+    final object = ctx.findRenderObject()!;
+    final at = RenderAbstractViewport.of(object).getOffsetToReveal(object, 0);
+    final position = _scrollController.position;
+    await _scrollController.animateTo(
+      (at.offset - clear).clamp(0.0, position.maxScrollExtent),
       duration: const Duration(milliseconds: 950),
       curve: AppMotion.weighted,
-      alignment: 0.0,
     );
   }
 
@@ -97,6 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     final viewportH = MediaQuery.sizeOf(context).height;
+    final isMobile = Responsive.isMobile(context);
 
     Widget page = Stack(
       children: [
@@ -106,35 +112,41 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Zoom budget: one viewport of scroll drives the hero zoom.
-                // The real hero is a fixed overlay (below), not in the flow.
-                SizedBox(key: _topKey, height: viewportH),
+                // Desktop: one viewport of scroll drives the hero zoom, and the
+                // real hero is a fixed layer (below). Mobile: it is content.
+                if (isMobile)
+                  HeroMobile(
+                    key: _topKey,
+                    play: heroPlay,
+                    scroll: _scroll,
+                    onWork: () => _scrollTo(_workKey),
+                  )
+                else
+                  SizedBox(key: _topKey, height: viewportH),
                 KeyedSubtree(key: _aboutKey, child: const AboutSection()),
                 KeyedSubtree(key: _skillsKey, child: const SkillsSection()),
                 KeyedSubtree(key: _workKey, child: const WorkSection()),
                 const SpatialSection(),
                 const ExperienceSection(),
                 KeyedSubtree(key: _contactKey, child: const ContactSection()),
+                const Kerb(flag: true),
               ],
             ),
           ),
         ),
         // Fixed hero that the "camera" flies into as you scroll the first
         // viewport. IgnorePointer so scroll passes through to the list.
-        Positioned.fill(
-          child: HeroZoomOverlay(
-            scroll: _scroll,
-            viewportH: viewportH,
-            play: heroPlay,
+        if (!isMobile)
+          Positioned.fill(
+            child: HeroZoomOverlay(
+              scroll: _scroll,
+              viewportH: viewportH,
+              play: heroPlay,
+            ),
           ),
-        ),
-        const Positioned.fill(child: GrainOverlay()),
         // Sits above the hero because the hero itself ignores pointers.
-        HeroSpatialCta(
-          scroll: _scroll,
-          viewportH: viewportH,
-          play: heroPlay,
-        ),
+        if (!isMobile)
+          HeroSpatialCta(scroll: _scroll, viewportH: viewportH, play: heroPlay),
         Positioned(
           top: 0,
           left: 0,

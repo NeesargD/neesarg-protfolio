@@ -1,8 +1,8 @@
 // Shared helpers: text in 3D, phones, easing.
 import * as T from './vendor/three.bundle.min.js';
 
-export const INK = '#f2eee6', ACCENT = '#ff5a1f', SOFT = '#ff8a5c', MUTED = '#b9b1a6', COOL = '#8fa3b0';
-export const SERIF = '600 {s}px Fraunces, Georgia, serif', SANS = '500 {s}px "Space Grotesk", system-ui, sans-serif';
+export const INK = '#141416', ACCENT = '#d9132b', SOFT = '#85868d', MUTED = '#55565c', COOL = '#85868d';
+export const SERIF = 'italic 800 {s}px "Barlow Condensed", Impact, sans-serif', SANS = '600 {s}px "Titillium Web", system-ui, sans-serif';
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const damp = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
@@ -49,6 +49,7 @@ export function textTexture(text, { size = .2, font = SANS, color = INK, width =
 }
 
 export function label(text, o = {}) {
+  if (o.font === SERIF) text = text.toUpperCase();
   const { t, w, h, pad } = textTexture(text, o);
   const g = new T.PlaneGeometry(w, h);
   if ((o.align ?? 'left') === 'left') g.translate(w / 2 - pad, 0, 0);
@@ -72,7 +73,7 @@ export function roundPlane(w, h, r) {
 }
 export { roundRect };
 
-const metal = new T.MeshStandardMaterial({ color: '#a39a92', metalness: 1, roughness: .24 });
+const metal = new T.MeshStandardMaterial({ color: '#3a3a3e', metalness: 1, roughness: .24 });
 const bodies = new Map();
 // A phone one unit tall. aspect is the screen's width / height.
 export function makePhone(aspect) {
@@ -83,10 +84,10 @@ export function makePhone(aspect) {
   }
   const g = bodies.get(key), root = new T.Group();
   const body = new T.Mesh(g.body, metal);
-  const screen = new T.Mesh(g.screen, new T.MeshBasicMaterial({ color: '#1a1413', fog: false }));
+  const screen = new T.Mesh(g.screen, new T.MeshBasicMaterial({ color: '#e6e7ea', fog: false }));
   root.add(body, screen);
   root.userData = { screen, w, hit: body };
-  root.setIcon = tex => { if (tex) root.add(new T.Mesh(g.icon, new T.MeshBasicMaterial({ map: tex, color: '#bbbbbb' }))); };
-  root.setShot = tex => { if (!tex) return; screen.material.map = tex; screen.material.color.set('#cfcac4'); screen.material.needsUpdate = true; };
+  root.setIcon = tex => { if (tex) root.add(new T.Mesh(g.icon, new T.MeshBasicMaterial({ map: tex, color: '#ffffff' }))); };
+  root.setShot = tex => { if (!tex) return; screen.material.map = tex; screen.material.color.set('#ffffff'); screen.material.needsUpdate = true; };
   return root;
 }

@@ -9,8 +9,9 @@ import 'screens/home_screen.dart';
 void main() {
   // Throttle visibility polling. Every Reveal / Marquee / Aurora registers a
   // detector; polling them too often adds measurable scroll-time overhead.
-  VisibilityDetectorController.instance.updateInterval =
-      const Duration(milliseconds: 250);
+  VisibilityDetectorController.instance.updateInterval = const Duration(
+    milliseconds: 120,
+  );
   runApp(const PortfolioApp());
 }
 
@@ -22,7 +23,7 @@ class PortfolioApp extends StatefulWidget {
 }
 
 class _PortfolioAppState extends State<PortfolioApp> {
-  bool _dark = true;
+  bool _dark = false;
 
   void _toggle() => setState(() => _dark = !_dark);
 
@@ -53,10 +54,10 @@ class _SmoothScrollBehavior extends MaterialScrollBehavior {
 
   @override
   Set<PointerDeviceKind> get dragDevices => {
-        PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
-        PointerDeviceKind.trackpad,
-      };
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+  };
 
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) =>

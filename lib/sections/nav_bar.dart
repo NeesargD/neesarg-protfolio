@@ -5,6 +5,7 @@ import '../core/theme/app_motion.dart';
 import '../core/theme/app_text_styles.dart';
 import '../core/utils/responsive.dart';
 import '../widgets/cursor/cursor_region.dart';
+import '../widgets/spatial_button.dart';
 
 class NavEntry {
   const NavEntry(this.label, this.onTap);
@@ -33,6 +34,14 @@ class NavBar extends StatelessWidget {
     context.watchTheme();
     final isMobile = Responsive.isMobile(context);
     final gutter = Responsive.gutter(context);
+    if (isMobile) {
+      return _MobileBar(
+        scrolled: scrolled,
+        entries: entries,
+        onLogoTap: onLogoTap,
+        onResume: onResume,
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.fromLTRB(gutter, 22, gutter, 0),
@@ -48,22 +57,22 @@ class NavBar extends StatelessWidget {
             duration: AppMotion.medium,
             curve: AppMotion.soft,
             height: 64,
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 18 : 28),
+            padding: const EdgeInsets.symmetric(horizontal: 28),
             decoration: BoxDecoration(
               color: Color.alphaBlend(
                 AppColors.surface.withValues(alpha: scrolled ? 0.96 : 0.82),
                 AppColors.background,
               ),
-              borderRadius: BorderRadius.circular(100),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: scrolled ? AppColors.lineStrong : AppColors.line,
               ),
               boxShadow: [
                 // Soft, diffused ambient shadow — never a harsh drop.
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  blurRadius: 40,
-                  offset: const Offset(0, 18),
+                  color: Colors.black.withValues(alpha: 0.07),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
                 ),
               ],
             ),
@@ -71,35 +80,232 @@ class NavBar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _Brand(onTap: onLogoTap),
-                if (!isMobile)
-                  Row(
-                    children: [
-                      for (final e in entries) ...[
-                        _NavLink(entry: e),
-                        const SizedBox(width: 30),
-                      ],
-                      _ResumePill(onTap: onResume),
-                      const SizedBox(width: 14),
-                      const _ThemeToggle(),
-                      // Tablets are too narrow for the pill as well.
-                      if (Responsive.isDesktop(context)) ...[
-                        const SizedBox(width: 16),
-                        _StatusPill(),
-                      ],
+                Row(
+                  children: [
+                    for (final e in entries) ...[
+                      _NavLink(entry: e),
+                      const SizedBox(width: 30),
                     ],
-                  )
-                else
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _ResumePill(onTap: onResume),
-                      const SizedBox(width: 12),
-                      const _ThemeToggle(),
+                    _ResumePill(onTap: onResume),
+                    const SizedBox(width: 14),
+                    const _ThemeToggle(),
+                    // Tablets are too narrow for the pill as well.
+                    if (Responsive.isDesktop(context)) ...[
+                      const SizedBox(width: 16),
+                      _StatusPill(),
                     ],
-                  ),
+                  ],
+                ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Phones get a plain bar across the top: solid once the page moves, so text
+/// never shows through or around it, with everything else behind one button.
+class _MobileBar extends StatelessWidget {
+  const _MobileBar({
+    required this.scrolled,
+    required this.entries,
+    required this.onLogoTap,
+    required this.onResume,
+  });
+
+  final bool scrolled;
+  final List<NavEntry> entries;
+  final VoidCallback onLogoTap;
+  final VoidCallback onResume;
+
+  Future<void> _menu(BuildContext context) async {
+    final go = await showGeneralDialog<VoidCallback>(
+      context: context,
+      barrierLabel: 'Close menu',
+      barrierDismissible: true,
+      barrierColor: Colors.transparent,
+      transitionDuration: AppMotion.fast,
+      transitionBuilder: (_, anim, _, child) =>
+          FadeTransition(opacity: anim, child: child),
+      pageBuilder: (_, _, _) =>
+          _MenuSheet(entries: entries, onResume: onResume),
+    );
+    go?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    context.watchTheme();
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      decoration: BoxDecoration(
+        color: scrolled
+            ? AppColors.background
+            : AppColors.background.withValues(alpha: 0),
+        border: Border(
+          bottom: BorderSide(
+            color: scrolled
+                ? AppColors.line
+                : AppColors.line.withValues(alpha: 0),
+          ),
+        ),
+      ),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        MediaQuery.paddingOf(context).top + 4,
+        12,
+        4,
+      ),
+      child: SizedBox(
+        height: 52,
+        child: Row(
+          children: [
+            _Brand(onTap: onLogoTap),
+            const Spacer(),
+            TextButton(
+              onPressed: onResume,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.ink,
+                minimumSize: const Size(48, 48),
+              ),
+              child: Text(
+                'Resume',
+                style: AppText.sans(
+                  size: 16,
+                  height: 1.2,
+                  weight: FontWeight.w600,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Menu',
+              onPressed: () => _menu(context),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: Icon(Icons.menu, size: 26, color: AppColors.ink),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuSheet extends StatelessWidget {
+  const _MenuSheet({required this.entries, required this.onResume});
+  final List<NavEntry> entries;
+  final VoidCallback onResume;
+
+  @override
+  Widget build(BuildContext context) {
+    context.watchTheme();
+    void pick(VoidCallback then) => Navigator.of(context).pop(then);
+    final isDark = context.isDarkTheme;
+
+    return Material(
+      color: AppColors.background,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 4, 12, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 52,
+                child: Row(
+                  children: [
+                    _Brand(onTap: () => Navigator.of(context).pop()),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Close menu',
+                      onPressed: () => Navigator.of(context).pop(),
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      icon: Icon(Icons.close, size: 26, color: AppColors.ink),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(top: 24, right: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final e in entries)
+                        InkWell(
+                          onTap: () => pick(e.onTap),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(
+                              e.label.toUpperCase(),
+                              style: AppText.display(size: 40, height: 1.1),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 28),
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: SpatialButton(label: 'Explore in 3D'),
+                      ),
+                      const SizedBox(height: 20),
+                      _MenuRow(
+                        icon: Icons.description_outlined,
+                        label: 'Resume (PDF)',
+                        onTap: () => pick(onResume),
+                      ),
+                      _MenuRow(
+                        icon: isDark
+                            ? Icons.light_mode_outlined
+                            : Icons.dark_mode_outlined,
+                        label: isDark ? 'Light theme' : 'Dark theme',
+                        onTap: () => context.toggleTheme?.call(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: AppColors.muted),
+            const SizedBox(width: 14),
+            Text(
+              label,
+              style: AppText.sans(
+                size: 17,
+                height: 1.3,
+                weight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -149,15 +355,15 @@ class _StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: AppColors.accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.line),
       ),
       child: Text(
-        'OPEN TO WORK',
-        style: AppText.mono(
-          size: 10,
-          color: AppColors.accent,
+        'Open to work',
+        style: AppText.label(
+          size: 14,
+          color: AppColors.ink,
           weight: FontWeight.w600,
         ),
       ),
@@ -191,9 +397,9 @@ class _ResumePillState extends State<_ResumePill> {
           curve: AppMotion.soft,
           padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
           decoration: BoxDecoration(
-            color: _hover ? AppColors.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(100),
-            border: Border.all(color: AppColors.accent),
+            color: _hover ? AppColors.ink : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: AppColors.lineStrong),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -210,7 +416,7 @@ class _ResumePillState extends State<_ResumePill> {
               Icon(
                 Icons.north_east,
                 size: 13,
-                color: _hover ? AppColors.background : AppColors.accent,
+                color: _hover ? AppColors.background : AppColors.ink,
               ),
             ],
           ),
@@ -285,7 +491,7 @@ class _NavLinkState extends State<_NavLink> {
               widget.entry.label,
               style: AppText.sans(
                 size: 14,
-                weight: FontWeight.w500,
+                weight: FontWeight.w600,
                 color: _hover ? AppColors.ink : AppColors.muted,
               ),
             ),

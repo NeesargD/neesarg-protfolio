@@ -9,7 +9,7 @@ export class XR {
   constructor(app) {
     this.app = app; this.mode = null; const { renderer, scene, rig } = app; renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor');
     this.ray = new T.Raycaster(); this.hands = [0, 1].map(i => {
-      const c = renderer.xr.getController(i), l = new T.Line(new T.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 0, -1)]), new T.LineBasicMaterial({ color: '#ff8a5c', transparent: true, opacity: .7 }));
+      const c = renderer.xr.getController(i), l = new T.Line(new T.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 0, -1)]), new T.LineBasicMaterial({ color: '#85868d', transparent: true, opacity: .7 }));
       l.scale.z = 4; c.add(l); c.userData.line = l; c.visible = false; rig.add(c);
       c.addEventListener('connected', e => { c.userData.src = e.data; c.visible = true; l.visible = e.data.targetRayMode === 'tracked-pointer'; });
       c.addEventListener('disconnected', () => { c.visible = false; c.userData.src = null; });
@@ -45,10 +45,10 @@ export class XR {
     this.app.rig.add(this.panel);
   }
   draw(title, text, action) {
-    const x = this.pc.getContext('2d'); x.clearRect(0, 0, 1024, 560); x.fillStyle = '#100c0b'; x.beginPath(); x.roundRect(0, 0, 1024, 560, 48); x.fill();
-    x.fillStyle = INK; x.font = SERIF.replace('{s}', 64); x.fillText(title, 52, 96); x.font = SANS.replace('{s}', 33); x.fillStyle = '#d8d1c6';
+    const x = this.pc.getContext('2d'); x.clearRect(0, 0, 1024, 560); x.fillStyle = '#ffffff'; x.beginPath(); x.roundRect(0, 0, 1024, 560, 48); x.fill();
+    x.fillStyle = INK; x.font = SERIF.replace('{s}', 64); x.fillText(title.toUpperCase(), 52, 96); x.font = SANS.replace('{s}', 33); x.fillStyle = '#3f4046';
     let line = '', y = 158; for (const w of text.split(' ')) { if (x.measureText(line + w).width > 910) { x.fillText(line, 52, y); y += 46; line = ''; } line += w + ' '; } x.fillText(line, 52, y);
-    const b = (l, px, w, hot) => { x.fillStyle = hot ? '#ff5a1f' : '#3a2a24'; x.beginPath(); x.roundRect(px, 426, w, 96, 48); x.fill(); x.fillStyle = hot ? '#170702' : INK; x.textAlign = 'center'; x.fillText(l, px + w / 2, 486); x.textAlign = 'left'; };
+    const b = (l, px, w, hot) => { x.fillStyle = hot ? '#d9132b' : '#ececef'; x.beginPath(); x.roundRect(px, 426, w, 96, 48); x.fill(); x.fillStyle = hot ? '#ffffff' : INK; x.textAlign = 'center'; x.fillText(l, px + w / 2, 486); x.textAlign = 'left'; };
     b('Back', 52, 180); if (action) b(action, 252, 520, true); b('Next', 792, 180); this.pt.needsUpdate = true;
   }
 
@@ -62,7 +62,7 @@ export class XR {
       const s = new T.Mesh(new T.PlaneGeometry(.15, .07), new T.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false })); s.rotation.set(-Math.PI / 2, 0, a); s.position.set(p.position.x, .001, p.position.z);
       p.userData.app = app; p.userData.shot = 0; p.userData.hit.userData.phone = p; g.add(s, p); this.tablePhones.push(p);
     });
-    this.reticle = new T.Mesh(new T.RingGeometry(.07, .08, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ff5a1f' })); this.reticle.matrixAutoUpdate = false; this.reticle.visible = false; scene.add(this.reticle);
+    this.reticle = new T.Mesh(new T.RingGeometry(.07, .08, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#d9132b' })); this.reticle.matrixAutoUpdate = false; this.reticle.visible = false; scene.add(this.reticle);
   }
 
   select(c) {

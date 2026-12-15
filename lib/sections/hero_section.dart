@@ -10,6 +10,7 @@ import '../widgets/aurora_background.dart';
 import '../widgets/cursor/parallax.dart';
 import '../widgets/hero_metrics.dart';
 import '../widgets/marquee.dart';
+import '../widgets/kerb.dart';
 import '../widgets/phone_3d.dart';
 import '../widgets/rising_text.dart';
 import '../widgets/spatial_button.dart';
@@ -44,12 +45,15 @@ class HeroZoomOverlay extends StatelessWidget {
           // focus; the whole layer dissolves at the very end to hand off to
           // the real content beneath.
           final bgFade = (1 - (p / 0.32)).clamp(0.0, 1.0);
-          final overlayFade = (1 - ((p - 0.82) / 0.18)).clamp(0.0, 1.0);
+          final overlayFade = (1 - ((p - 0.5) / 0.24)).clamp(0.0, 1.0);
           return Opacity(
             opacity: overlayFade,
             child: Stack(
               children: [
-                Opacity(opacity: bgFade, child: HeroSection(play: play)),
+                Opacity(
+                  opacity: bgFade,
+                  child: HeroSection(play: play),
+                ),
                 Positioned.fill(child: Phone3D(progress: p)),
               ],
             ),
@@ -107,9 +111,7 @@ class HeroSection extends StatelessWidget {
     context.watchTheme();
     final size = MediaQuery.sizeOf(context);
     final gutter = Responsive.gutter(context);
-    final isMobile = Responsive.isMobile(context);
-
-    final displaySize = HeroMetrics.displaySize(size, isMobile: isMobile);
+    final displaySize = HeroMetrics.displaySize(size);
 
     return SizedBox(
       height: size.height,
@@ -121,41 +123,24 @@ class HeroSection extends StatelessWidget {
           Positioned.fill(
             child: Padding(
               padding: EdgeInsets.fromLTRB(gutter, 100, gutter, 0),
-              child: isMobile
-                  // Mobile: the phone (overlay) sits up top; the headline sits
-                  // BELOW it. No overlap, phone is the star.
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 6),
-                        _Eyebrow(play: play),
-                        // The phone (overlay) floats in this gap, between the
-                        // eyebrow above and the headline below.
-                        const Spacer(),
-                        Parallax(
-                          strength: 10,
-                          child: _Headline(play: play, size: displaySize),
-                        ),
-                        const SizedBox(height: HeroMetrics.mobileTextBottom),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Spacer(),
-                        _Eyebrow(play: play),
-                        const SizedBox(height: 20),
-                        Parallax(
-                          strength: 15,
-                          child: _Headline(play: play, size: displaySize),
-                        ),
-                        const Spacer(),
-                        _IntroRow(play: play),
-                        const SizedBox(height: HeroMetrics.ctaBottom),
-                      ],
-                    ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Spacer(),
+                  HeroEyebrow(play: play),
+                  const SizedBox(height: 20),
+                  Parallax(
+                    strength: 15,
+                    child: HeroHeadline(play: play, size: displaySize),
+                  ),
+                  const Spacer(),
+                  _IntroRow(play: play),
+                  const SizedBox(height: HeroMetrics.ctaBottom),
+                ],
+              ),
             ),
           ),
+          const Positioned(left: 0, right: 0, bottom: 0, child: Kerb()),
           Positioned(
             left: 0,
             right: 0,
@@ -170,8 +155,8 @@ class HeroSection extends StatelessWidget {
 
 /// The three-line headline. Scales down instead of wrapping if a fallback font
 /// (before the web font arrives) turns out wider than the space.
-class _Headline extends StatelessWidget {
-  const _Headline({required this.play, required this.size});
+class HeroHeadline extends StatelessWidget {
+  const HeroHeadline({super.key, required this.play, required this.size});
   final bool play;
   final double size;
 
@@ -184,43 +169,39 @@ class _Headline extends StatelessWidget {
       child: RisingLines(
         play: play,
         startDelay: const Duration(milliseconds: 150),
-        lines: const [
-          ResumeData.heroLineOne,
-          ResumeData.heroLineTwo,
-          ResumeData.heroLineThree,
+        lines: [
+          ResumeData.heroLineOne.toUpperCase(),
+          ResumeData.heroLineTwo.toUpperCase(),
+          ResumeData.heroLineThree.toUpperCase(),
         ],
-        style: AppText.display(
-          size: size,
-          weight: FontWeight.w600,
-          letterSpacing: -size * 0.02,
-        ),
+        style: AppText.display(size: size),
       ),
     );
   }
 }
 
-class _Eyebrow extends StatelessWidget {
-  const _Eyebrow({required this.play});
+class HeroEyebrow extends StatelessWidget {
+  const HeroEyebrow({super.key, required this.play});
   final bool play;
 
   @override
   Widget build(BuildContext context) {
     context.watchTheme();
     return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _PulseDot(),
-          const SizedBox(width: 10),
-          Text(
-            'AVAILABLE FOR WORK · BASED IN AHMEDABAD',
-            style: AppText.mono(size: 12, color: AppColors.muted),
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _PulseDot(),
+              const SizedBox(width: 10),
+              Text(
+                'Available for work, based in Ahmedabad',
+                style: AppText.label(size: 15, color: AppColors.muted),
+              ),
+            ],
           ),
-        ],
-      ),
-    )
+        )
         .animate(target: play ? 1 : 0)
         .fadeIn(duration: 600.ms, delay: 200.ms)
         .slideX(begin: -0.1, end: 0);
@@ -234,9 +215,10 @@ class _PulseDot extends StatefulWidget {
 
 class _PulseDotState extends State<_PulseDot>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 2))
-        ..repeat();
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 2),
+  )..repeat();
 
   @override
   void dispose() {
@@ -316,14 +298,11 @@ class _IntroRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 32),
-        Text('SCROLL', style: AppText.mono(size: 11)),
+        Text('Scroll', style: AppText.label(size: 14)),
         const SizedBox(width: 10),
-        Icon(Icons.arrow_downward, size: 16, color: AppColors.accent),
+        Icon(Icons.arrow_downward, size: 16, color: AppColors.muted),
       ],
-    ).animate(target: play ? 1 : 0).fadeIn(
-          duration: 700.ms,
-          delay: 700.ms,
-        );
+    ).animate(target: play ? 1 : 0).fadeIn(duration: 700.ms, delay: 700.ms);
   }
 }
 
@@ -350,21 +329,13 @@ class _BottomMarquee extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      s,
-                      style: AppText.display(
-                        size: 20,
-                        weight: FontWeight.w500,
-                        letterSpacing: 0,
-                        style: FontStyle.italic,
-                      ),
-                    ),
+                    Text(s.toUpperCase(), style: AppText.display(size: 20)),
                     const SizedBox(width: 44),
                     Container(
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
-                        color: AppColors.accent,
+                        color: AppColors.lineStrong,
                         shape: BoxShape.circle,
                       ),
                     ),

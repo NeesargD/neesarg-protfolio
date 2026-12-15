@@ -11,6 +11,7 @@ import '../widgets/magnetic.dart';
 import '../widgets/reveal.dart';
 import '../widgets/section_header.dart';
 import '../widgets/section_shell.dart';
+import 'hero_mobile.dart';
 
 class ContactSection extends StatelessWidget {
   const ContactSection({super.key});
@@ -36,7 +37,7 @@ class ContactSection extends StatelessWidget {
     final isMobile = Responsive.isMobile(context);
     final hugeSize = Responsive.value(
       context,
-      mobile: 48.0,
+      mobile: 46.0,
       tablet: 92.0,
       desktop: 150.0,
     );
@@ -46,58 +47,66 @@ class ContactSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(index: '05', label: 'Contact'),
-          const SizedBox(height: 72),
+          const SectionHeader('Contact'),
+          SizedBox(height: isMobile ? 12 : 48),
           Reveal(
             child: Text(
-              "Let's build\nsomething stable.",
+              'LET’S BUILD\nSOMETHING STABLE',
               style: AppText.display(
                 size: hugeSize,
-                weight: FontWeight.w600,
-                height: 0.98,
-                letterSpacing: -hugeSize * 0.025,
+                height: isMobile ? 1.04 : 0.98,
               ),
             ),
           ),
-          const SizedBox(height: 56),
-          Reveal(
-            delay: const Duration(milliseconds: 120),
-            child: Magnetic(
+          if (isMobile) ...[
+            const SizedBox(height: 28),
+            _MobileActions(
+              email: c.email,
+              onOpen: _open,
+              onResume: _openResume,
+            ),
+            const SizedBox(height: 28),
+          ] else ...[
+            const SizedBox(height: 56),
+            Reveal(
+              delay: const Duration(milliseconds: 120),
+              child: Magnetic(
+                child: CursorRegion(
+                  label: 'say hi',
+                  onTap: () => _open('mailto:${c.email}'),
+                  child: _EmailPill(email: c.email, isMobile: isMobile),
+                ),
+              ),
+            ),
+            const SizedBox(height: 26),
+            Reveal(
+              delay: const Duration(milliseconds: 180),
               child: CursorRegion(
-                label: 'say hi',
-                onTap: () => _open('mailto:${c.email}'),
-                child: _EmailPill(email: c.email, isMobile: isMobile),
-              ),
-            ),
-          ),
-          const SizedBox(height: 26),
-          Reveal(
-            delay: const Duration(milliseconds: 180),
-            child: CursorRegion(
-              label: 'open',
-              onTap: _openResume,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Or view my resume',
-                    style: AppText.sans(
-                      size: 15,
-                      weight: FontWeight.w500,
-                      color: AppColors.muted,
+                label: 'open',
+                onTap: _openResume,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Or view my resume',
+                      style: AppText.sans(
+                        size: 15,
+                        weight: FontWeight.w600,
+                        color: AppColors.muted,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(Icons.north_east, size: 15, color: AppColors.accent),
-                ],
+                    const SizedBox(width: 8),
+                    Icon(Icons.north_east, size: 15, color: AppColors.accent),
+                  ],
+                ),
               ),
             ),
-          ),
-          SizedBox(height: isMobile ? 80 : 140),
+            const SizedBox(height: 140),
+          ],
           Reveal(
             child: _ContactMeta(contact: c, isMobile: isMobile, onOpen: _open),
           ),
-          const SizedBox(height: 72),
+          SizedBox(height: isMobile ? 36 : 72),
           Divider(color: AppColors.line, height: 1),
           const SizedBox(height: 28),
           _FooterBar(education: ResumeData.education, isMobile: isMobile),
@@ -136,7 +145,7 @@ class _EmailPillState extends State<_EmailPill> {
         ),
         decoration: BoxDecoration(
           color: _hover ? AppColors.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(100),
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(color: AppColors.accent, width: 1.5),
         ),
         child: Row(
@@ -146,7 +155,7 @@ class _EmailPillState extends State<_EmailPill> {
               widget.email,
               style: AppText.sans(
                 size: widget.isMobile ? 18 : 28,
-                weight: FontWeight.w500,
+                weight: FontWeight.w600,
                 color: _hover ? AppColors.background : AppColors.ink,
               ),
             ),
@@ -168,7 +177,7 @@ class _EmailPillState extends State<_EmailPill> {
               child: Icon(
                 Icons.arrow_outward,
                 size: widget.isMobile ? 18 : 24,
-                color: _hover ? AppColors.accent : AppColors.accent,
+                color: AppColors.accent,
               ),
             ),
           ],
@@ -194,29 +203,37 @@ class _ContactMeta extends StatelessWidget {
     context.watchTheme();
     final columns = <Widget>[
       _MetaColumn(
-        label: 'EMAIL',
+        label: 'Email',
         value: contact.email,
         onTap: () => onOpen('mailto:${contact.email}'),
       ),
       _MetaColumn(
-        label: 'PHONE',
+        label: 'Phone',
         value: contact.phone,
         onTap: () => onOpen('tel:${contact.phone.replaceAll(' ', '')}'),
       ),
       _MetaColumn(
-        label: 'LINKEDIN',
+        label: 'LinkedIn',
         value: 'in/neesarg-darji',
         onTap: () => onOpen(contact.linkedIn),
       ),
-      _MetaColumn(label: 'LOCATION', value: contact.location),
+      _MetaColumn(label: 'Location', value: contact.location),
     ];
 
     if (isMobile) {
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final c in columns)
-            Padding(padding: const EdgeInsets.only(bottom: 28), child: c),
+          _ContactRow(
+            label: 'Phone',
+            value: contact.phone,
+            onTap: () => onOpen('tel:${contact.phone.replaceAll(' ', '')}'),
+          ),
+          _ContactRow(
+            label: 'LinkedIn',
+            value: 'in/neesarg-darji',
+            onTap: () => onOpen(contact.linkedIn),
+          ),
+          _ContactRow(label: 'Based in', value: contact.location),
         ],
       );
     }
@@ -229,6 +246,103 @@ class _ContactMeta extends StatelessWidget {
           if (i != columns.length - 1) const SizedBox(width: 24),
         ],
       ],
+    );
+  }
+}
+
+/// The two things a visitor on a phone is here to do, as full-width buttons.
+class _MobileActions extends StatelessWidget {
+  const _MobileActions({
+    required this.email,
+    required this.onOpen,
+    required this.onResume,
+  });
+
+  final String email;
+  final Future<void> Function(String url) onOpen;
+  final VoidCallback onResume;
+
+  @override
+  Widget build(BuildContext context) {
+    context.watchTheme();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          onPressed: () => onOpen('mailto:$email'),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.accent,
+            foregroundColor: AppColors.background,
+            minimumSize: const Size.fromHeight(56),
+            visualDensity: VisualDensity.standard,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'Email $email',
+              style: AppText.sans(
+                size: 17,
+                height: 1.2,
+                weight: FontWeight.w600,
+                color: AppColors.background,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 56,
+          child: OutlinePill(
+            label: 'Open my resume',
+            icon: Icons.arrow_outward,
+            onTap: onResume,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ContactRow extends StatelessWidget {
+  const _ContactRow({required this.label, required this.value, this.onTap});
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    context.watchTheme();
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 60),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.line)),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 92,
+              child: Text(label, style: AppText.label(size: 15)),
+            ),
+            Expanded(
+              child: Text(
+                value,
+                style: AppText.sans(
+                  size: 17,
+                  height: 1.3,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (onTap != null)
+              Icon(Icons.arrow_outward, size: 18, color: AppColors.muted),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -253,13 +367,13 @@ class _MetaColumnState extends State<_MetaColumn> {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(widget.label, style: AppText.mono(size: 11)),
+        Text(widget.label, style: AppText.label(size: 14)),
         const SizedBox(height: 12),
         Text(
           widget.value,
           style: AppText.sans(
             size: 17,
-            weight: FontWeight.w500,
+            weight: FontWeight.w600,
             color: _hover && interactive ? AppColors.accent : AppColors.ink,
           ),
         ),
@@ -296,11 +410,11 @@ class _FooterBar extends StatelessWidget {
     context.watchTheme();
     final edu = Text(
       education,
-      style: AppText.mono(size: 11, color: AppColors.faint),
+      style: AppText.label(size: 14, color: AppColors.muted),
     );
     final credit = Text(
       '© 2026 · Built in Flutter',
-      style: AppText.mono(size: 11, color: AppColors.faint),
+      style: AppText.label(size: 14, color: AppColors.muted),
     );
 
     if (isMobile) {

@@ -6,10 +6,13 @@
 **Update the live site (same URL every time):**
 
 ```bash
-export PATH="$HOME/.npm-global/bin:$PATH"
-cmd.exe /c "flutter build web --release"
-netlify deploy --dir build/web --no-build --prod
+# on the Mac (Flutter via fvm, netlify-cli installed and logged in)
+~/fvm/versions/3.44.7/bin/flutter build web --release
+netlify deploy --prod --no-build --dir build/web
 ```
+
+The site is not connected to GitHub, so pushing does not update it.
+The WSL notes below are for the older Windows setup.
 
 ---
 

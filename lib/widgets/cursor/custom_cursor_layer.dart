@@ -218,7 +218,7 @@ class _LabelBubble extends StatelessWidget {
       child: Text(
         label,
         textAlign: TextAlign.center,
-        style: AppText.mono(
+        style: AppText.label(
           color: AppColors.background,
           size: 11,
           weight: FontWeight.w700,

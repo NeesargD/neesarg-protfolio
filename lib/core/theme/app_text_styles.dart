@@ -1,34 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Typographic system.
-///
-/// Three families, each with a job:
-///  • [display]  — Fraunces, an expressive serif, for huge editorial headings.
-///  • [sans]     — Space Grotesk, a modern grotesque, for body & UI.
-///  • [mono]     — JetBrains Mono, for section indices, labels & numbers.
+/// Typographic system: two bundled families.
+///  • [display]  — Barlow Condensed, extra bold italic: the racing voice.
+///    Set it in capitals.
+///  • [sans]     — Titillium Web, for body and UI.
+///  • [label]    — Titillium Web, small, for captions and section names.
 class AppText {
   AppText._();
 
   static TextStyle display({
     double size = 120,
-    FontWeight weight = FontWeight.w600,
-    double height = 0.95,
-    double letterSpacing = -2,
+    double height = 0.9,
     Color? color,
-    FontStyle style = FontStyle.normal,
-  }) {
-    return GoogleFonts.fraunces(
-      fontSize: size,
-      fontWeight: weight,
-      height: height,
-      letterSpacing: letterSpacing,
-      color: color ?? AppColors.ink,
-      fontStyle: style,
-    );
-  }
+  }) => TextStyle(
+    fontFamily: 'BarlowCondensed',
+    fontSize: size,
+    fontWeight: FontWeight.w800,
+    fontStyle: FontStyle.italic,
+    height: height,
+    color: color ?? AppColors.ink,
+  );
 
   static TextStyle sans({
     double size = 18,
@@ -36,27 +29,23 @@ class AppText {
     double height = 1.5,
     double letterSpacing = 0,
     Color? color,
-  }) {
-    return GoogleFonts.spaceGrotesk(
-      fontSize: size,
-      fontWeight: weight,
-      height: height,
-      letterSpacing: letterSpacing,
-      color: color ?? AppColors.ink,
-    );
-  }
+  }) => TextStyle(
+    fontFamily: 'TitilliumWeb',
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    letterSpacing: letterSpacing,
+    color: color ?? AppColors.ink,
+  );
 
-  static TextStyle mono({
-    double size = 13,
-    FontWeight weight = FontWeight.w500,
-    double letterSpacing = 1.5,
+  static TextStyle label({
+    double size = 14,
+    FontWeight weight = FontWeight.w600,
     Color? color,
-  }) {
-    return GoogleFonts.jetBrainsMono(
-      fontSize: size,
-      fontWeight: weight,
-      letterSpacing: letterSpacing,
-      color: color ?? AppColors.muted,
-    );
-  }
+  }) => sans(
+    size: size,
+    weight: weight,
+    height: 1.4,
+    color: color ?? AppColors.muted,
+  );
 }

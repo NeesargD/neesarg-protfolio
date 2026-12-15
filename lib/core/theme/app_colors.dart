@@ -26,30 +26,31 @@ class AppPalette {
   final Color lineStrong;
 }
 
-/// Dark (default): warm editorial — near-black + vermilion.
-const AppPalette kDarkPalette = AppPalette(
-  background: Color(0xFF0A0908),
-  surface: Color(0xFF121010),
-  ink: Color(0xFFF2EEE6),
-  muted: Color(0xFF9A938A),
-  faint: Color(0xFF5A554E),
-  accent: Color(0xFFFF5A1F),
-  accentSoft: Color(0xFFFF8A5C),
-  line: Color(0x1AF2EEE6),
-  lineStrong: Color(0x40F2EEE6),
+/// Light (default): white does the work. Black is for words; red is kept for
+/// the one thing to press and a few small marks.
+const AppPalette kLightPalette = AppPalette(
+  background: Color(0xFFFFFFFF),
+  surface: Color(0xFFF4F4F6),
+  ink: Color(0xFF141416),
+  muted: Color(0xFF55565C),
+  faint: Color(0xFF6E6F76),
+  accent: Color(0xFFD9132B),
+  accentSoft: Color(0xFFB30F22),
+  line: Color(0x1A141416),
+  lineStrong: Color(0x3D141416),
 );
 
-/// Light: warm paper white + a fresh emerald accent (a nod to healthtech).
-const AppPalette kLightPalette = AppPalette(
-  background: Color(0xFFF2F0E9),
-  surface: Color(0xFFFBFAF5),
-  ink: Color(0xFF17140F),
-  muted: Color(0xFF6B6459),
-  faint: Color(0xFFADA596),
-  accent: Color(0xFF0E9E6E),
-  accentSoft: Color(0xFF53C79A),
-  line: Color(0x1A17140F),
-  lineStrong: Color(0x3317140F),
+/// Dark: the same three colours, turned over.
+const AppPalette kDarkPalette = AppPalette(
+  background: Color(0xFF141416),
+  surface: Color(0xFF1F1F22),
+  ink: Color(0xFFFFFFFF),
+  muted: Color(0xFFB6B7BD),
+  faint: Color(0xFF8E8F96),
+  accent: Color(0xFFFF4A55),
+  accentSoft: Color(0xFFFF7C84),
+  line: Color(0x24FFFFFF),
+  lineStrong: Color(0x4DFFFFFF),
 );
 
 /// Static mirror of the *current* palette, for non-widget code (CustomPainters,
@@ -58,7 +59,7 @@ const AppPalette kLightPalette = AppPalette(
 class AppColors {
   AppColors._();
 
-  static AppPalette current = kDarkPalette;
+  static AppPalette current = kLightPalette;
 
   static Color get background => current.background;
   static Color get surface => current.surface;
@@ -96,13 +97,14 @@ class PaletteProvider extends InheritedWidget {
 
 extension PaletteContext on BuildContext {
   /// The live palette (also registers a rebuild dependency).
-  AppPalette get palette => PaletteProvider.maybeOf(this)?.palette ?? kDarkPalette;
+  AppPalette get palette =>
+      PaletteProvider.maybeOf(this)?.palette ?? kLightPalette;
 
   /// Register a theme dependency without needing the palette value — call at
   /// the top of a build that reads colours via [AppColors].
   void watchTheme() => PaletteProvider.maybeOf(this);
 
-  bool get isDarkTheme => PaletteProvider.maybeOf(this)?.isDark ?? true;
+  bool get isDarkTheme => PaletteProvider.maybeOf(this)?.isDark ?? false;
 
   VoidCallback? get toggleTheme => PaletteProvider.maybeOf(this)?.toggle;
 }
