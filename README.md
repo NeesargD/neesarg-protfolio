@@ -40,6 +40,30 @@ Continuous pointer values (cursor, magnetic hover, marquee) are driven through
 `ValueNotifier` + `AnimatedBuilder` rather than `setState`, so only the
 transform repaints.
 
+## The 3D world (`web/spatial`)
+
+"Walk through it in 3D" opens a second, WebGL version of the portfolio: you step
+through a giant phone onto dark water and travel between seven places.
+
+| Place | What it shows |
+| --- | --- |
+| Apps | The nine App Store apps as phones you can pick up, turn and flip through |
+| Crashes | 53,000 points, one per hundred of eXtra's 5.3M reports; sort them to see the 71/29 split |
+| Architecture | 26 tangled modules that snap into three layers on one network layer |
+| Healthcare | Five roles sharing one patient case, with a call that rings from where the doctor is |
+| Skills | Constellations overhead |
+
+- **Controls:** scroll or swipe to travel, drag to look, W A S D to walk, 1-7 to jump,
+  Esc to put a phone back. On phones, "Move to look" uses the gyroscope.
+- **Headsets and AR:** "Enter VR" and "View in your room" appear only where the browser
+  supports WebXR (Quest browser; Chrome on Android for AR). iPhone Safari has no WebXR.
+- **No build step:** plain ES modules plus a vendored three.js 0.187 bundle and fonts.
+  `world.js` is the scenery, `exhibits.js` the work, `xr.js` headsets, `main.js` the rest.
+- **Performance:** if the frame rate sags it lowers resolution, then bloom, then reflections.
+- **Content** comes from `resume_data.dart`. After editing it, run
+  `dart run tool/export_spatial_data.dart` (a test fails if you forget). The numbers in the
+  captions and exhibits (5.3M, 71%, 116K, 26) are written in `main.js` and `exhibits.js`.
+
 ## Run
 
 ```bash

@@ -8,9 +8,11 @@ import '../core/theme/app_text_styles.dart';
 import '../core/utils/responsive.dart';
 import '../widgets/aurora_background.dart';
 import '../widgets/cursor/parallax.dart';
+import '../widgets/hero_metrics.dart';
 import '../widgets/marquee.dart';
 import '../widgets/phone_3d.dart';
 import '../widgets/rising_text.dart';
+import '../widgets/spatial_button.dart';
 
 /// A fixed hero the "camera" flies into: as the page scrolls through its first
 /// viewport, the whole hero scales up toward the wireframe phone and fades,
@@ -58,6 +60,40 @@ class HeroZoomOverlay extends StatelessWidget {
   }
 }
 
+/// The way into the 3D world, pinned to the hero's lower left. It fades with
+/// the headline as the page scrolls, and stops taking taps once it is gone.
+class HeroSpatialCta extends StatelessWidget {
+  const HeroSpatialCta({
+    super.key,
+    required this.scroll,
+    required this.viewportH,
+    required this.play,
+  });
+
+  final ValueListenable<double> scroll;
+  final double viewportH;
+  final bool play;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: Responsive.gutter(context),
+      bottom: HeroMetrics.ctaBottom,
+      child: ValueListenableBuilder<double>(
+        valueListenable: scroll,
+        builder: (context, offset, child) {
+          final fade = (1 - offset / viewportH / 0.2).clamp(0.0, 1.0);
+          if (fade == 0) return const SizedBox.shrink();
+          return Opacity(opacity: fade, child: child);
+        },
+        child: const SpatialButton()
+            .animate(target: play ? 1 : 0)
+            .fadeIn(duration: 700.ms, delay: 600.ms),
+      ),
+    );
+  }
+}
+
 /// Full-viewport opening: oversized editorial name + intro, an animated glow
 /// backdrop and a skills marquee anchored to the bottom.
 class HeroSection extends StatelessWidget {
@@ -73,9 +109,7 @@ class HeroSection extends StatelessWidget {
     final gutter = Responsive.gutter(context);
     final isMobile = Responsive.isMobile(context);
 
-    // Fluid display size: scales with width, clamped to sane bounds.
-    final displaySize =
-        (size.width * (isMobile ? 0.18 : 0.14)).clamp(44.0, 200.0);
+    final displaySize = HeroMetrics.displaySize(size, isMobile: isMobile);
 
     return SizedBox(
       height: size.height,
@@ -100,50 +134,24 @@ class HeroSection extends StatelessWidget {
                         const Spacer(),
                         Parallax(
                           strength: 10,
-                          child: RisingLines(
-                            play: play,
-                            startDelay: const Duration(milliseconds: 150),
-                            lines: const [
-                              ResumeData.heroLineOne,
-                              ResumeData.heroLineTwo,
-                              ResumeData.heroLineThree,
-                            ],
-                            style: AppText.display(
-                              size: displaySize,
-                              weight: FontWeight.w600,
-                              letterSpacing: -displaySize * 0.02,
-                            ),
-                          ),
+                          child: _Headline(play: play, size: displaySize),
                         ),
-                        const SizedBox(height: 70),
+                        const SizedBox(height: HeroMetrics.mobileTextBottom),
                       ],
                     )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Spacer(flex: 2),
+                        const Spacer(),
                         _Eyebrow(play: play),
                         const SizedBox(height: 20),
                         Parallax(
                           strength: 15,
-                          child: RisingLines(
-                            play: play,
-                            startDelay: const Duration(milliseconds: 150),
-                            lines: const [
-                              ResumeData.heroLineOne,
-                              ResumeData.heroLineTwo,
-                              ResumeData.heroLineThree,
-                            ],
-                            style: AppText.display(
-                              size: displaySize,
-                              weight: FontWeight.w600,
-                              letterSpacing: -displaySize * 0.02,
-                            ),
-                          ),
+                          child: _Headline(play: play, size: displaySize),
                         ),
-                        const Spacer(flex: 1),
-                        _IntroRow(play: play, isMobile: isMobile),
-                        const Spacer(flex: 1),
+                        const Spacer(),
+                        _IntroRow(play: play),
+                        const SizedBox(height: HeroMetrics.ctaBottom),
                       ],
                     ),
             ),
@@ -155,6 +163,37 @@ class HeroSection extends StatelessWidget {
             child: _BottomMarquee(play: play),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The three-line headline. Scales down instead of wrapping if a fallback font
+/// (before the web font arrives) turns out wider than the space.
+class _Headline extends StatelessWidget {
+  const _Headline({required this.play, required this.size});
+  final bool play;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    context.watchTheme();
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.topLeft,
+      child: RisingLines(
+        play: play,
+        startDelay: const Duration(milliseconds: 150),
+        lines: const [
+          ResumeData.heroLineOne,
+          ResumeData.heroLineTwo,
+          ResumeData.heroLineThree,
+        ],
+        style: AppText.display(
+          size: size,
+          weight: FontWeight.w600,
+          letterSpacing: -size * 0.02,
+        ),
       ),
     );
   }
@@ -245,51 +284,43 @@ class _PulseDotState extends State<_PulseDot>
   }
 }
 
+/// Intro copy beside the (separately layered) 3D button, with the scroll cue
+/// at the far right. Desktop and tablet only; mobile gives the room to the phone.
 class _IntroRow extends StatelessWidget {
-  const _IntroRow({required this.play, required this.isMobile});
+  const _IntroRow({required this.play});
   final bool play;
-  final bool isMobile;
 
   @override
   Widget build(BuildContext context) {
     context.watchTheme();
-    final intro = Text(
-      ResumeData.intro,
-      style: AppText.sans(
-        size: isMobile ? 15 : 18,
-        height: 1.6,
-        color: AppColors.muted,
-      ),
-    );
-
-    final scrollCue = Row(
-      mainAxisSize: MainAxisSize.min,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
+        // Room for the 3D button, which lives above the pointer-proof hero.
+        const SizedBox(width: 286),
+        Expanded(
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 470),
+              child: Text(
+                ResumeData.intro,
+                style: AppText.sans(
+                  size: 16,
+                  height: 1.5,
+                  color: AppColors.muted,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 32),
         Text('SCROLL', style: AppText.mono(size: 11)),
         const SizedBox(width: 10),
         Icon(Icons.arrow_downward, size: 16, color: AppColors.accent),
       ],
-    );
-
-    final content = isMobile
-        ? ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: intro,
-          )
-        : Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const Spacer(),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: intro,
-              ),
-              const SizedBox(width: 48),
-              scrollCue,
-            ],
-          );
-
-    return content.animate(target: play ? 1 : 0).fadeIn(
+    ).animate(target: play ? 1 : 0).fadeIn(
           duration: 700.ms,
           delay: 700.ms,
         );

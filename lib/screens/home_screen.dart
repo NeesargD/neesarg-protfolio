@@ -11,6 +11,7 @@ import '../sections/experience_section.dart';
 import '../sections/hero_section.dart';
 import '../sections/nav_bar.dart';
 import '../sections/skills_section.dart';
+import '../sections/spatial_section.dart';
 import '../sections/work_section.dart';
 import '../widgets/cursor/cursor_controller.dart';
 import '../widgets/cursor/custom_cursor_layer.dart';
@@ -38,8 +39,11 @@ class _HomeScreenState extends State<HomeScreen> {
   final ValueNotifier<double> _scroll = ValueNotifier(0);
 
   bool _scrolled = false;
-  bool _heroPlay = false;
-  bool _showLoader = true;
+  // Coming back from the 3D world: skip the intro, they have seen it.
+  static final bool _returning =
+      Uri.base.queryParameters['from'] == 'spatial';
+  bool _heroPlay = _returning;
+  bool _showLoader = !_returning;
 
   @override
   void initState() {
@@ -108,6 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 KeyedSubtree(key: _aboutKey, child: const AboutSection()),
                 KeyedSubtree(key: _skillsKey, child: const SkillsSection()),
                 KeyedSubtree(key: _workKey, child: const WorkSection()),
+                const SpatialSection(),
                 const ExperienceSection(),
                 KeyedSubtree(key: _contactKey, child: const ContactSection()),
               ],
@@ -124,6 +129,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const Positioned.fill(child: GrainOverlay()),
+        // Sits above the hero because the hero itself ignores pointers.
+        HeroSpatialCta(
+          scroll: _scroll,
+          viewportH: viewportH,
+          play: heroPlay,
+        ),
         Positioned(
           top: 0,
           left: 0,

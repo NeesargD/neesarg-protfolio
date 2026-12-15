@@ -81,8 +81,11 @@ class NavBar extends StatelessWidget {
                       _ResumePill(onTap: onResume),
                       const SizedBox(width: 14),
                       const _ThemeToggle(),
-                      const SizedBox(width: 16),
-                      _StatusPill(),
+                      // Tablets are too narrow for the pill as well.
+                      if (Responsive.isDesktop(context)) ...[
+                        const SizedBox(width: 16),
+                        _StatusPill(),
+                      ],
                     ],
                   )
                 else

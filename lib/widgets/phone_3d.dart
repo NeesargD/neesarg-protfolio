@@ -8,6 +8,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/responsive.dart';
 import 'cursor/cursor_controller.dart';
+import 'hero_metrics.dart';
 import 'mobile_preview.dart';
 
 /// A realistic phone as a true 3D object (Matrix4 perspective). At rest it sits
@@ -96,7 +97,13 @@ class _Phone3DState extends State<Phone3D> with SingleTickerProviderStateMixin {
     context.watchTheme();
     final vp = MediaQuery.sizeOf(context);
     final isMobile = Responsive.isMobile(context);
-    final phoneH = vp.height * (isMobile ? 0.42 : 0.66);
+    final isTablet = Responsive.isTablet(context);
+    // Mobile: whatever is left between the eyebrow and the headline.
+    const mobileTop = 136.0;
+    final phoneH = isMobile
+        ? (vp.height - mobileTop - HeroMetrics.mobileTextBlock(vp))
+            .clamp(170.0, vp.height * 0.42)
+        : min(vp.height * 0.62, vp.width * 0.62);
     final phoneW = phoneH / 2.05;
     final p = widget.progress;
     final faceP = _ss(0.0, 0.5, p);
@@ -106,7 +113,9 @@ class _Phone3DState extends State<Phone3D> with SingleTickerProviderStateMixin {
     // Rest pose: centre-right (desktop, above the intro); lower-centre (mobile,
     // below the headline so it never overlaps the text).
     final rest =
-        isMobile ? const Alignment(0, -0.26) : const Alignment(0.58, -0.04);
+        isMobile
+            ? Alignment(0, mobileTop / ((vp.height - phoneH) / 2) - 1)
+            : Alignment(isTablet ? 0.94 : 0.62, isTablet ? -0.3 : -0.16);
     final align = Alignment.lerp(rest, Alignment.center, posP)!;
 
     return VisibilityDetector(
@@ -190,7 +199,15 @@ class _PhoneBody extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const MobilePreview(),
+            // Laid out at one phone width, then scaled, so the text never
+            // rewraps on small screens.
+            FittedBox(
+              child: SizedBox(
+                width: 272,
+                height: 272 * (height - bezel * 2) / (width - bezel * 2),
+                child: const MobilePreview(),
+              ),
+            ),
             // Notch.
             Align(
               alignment: Alignment.topCenter,

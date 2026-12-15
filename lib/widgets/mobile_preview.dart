@@ -85,9 +85,14 @@ class _MobilePreviewState extends State<MobilePreview>
             builder: (context, off, _) {
               return Transform.translate(
                 offset: Offset(0, -off),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [block, const _Block()],
+                // The loop is taller than the screen by design.
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  maxHeight: double.infinity,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [block, const _Block()],
+                  ),
                 ),
               );
             },

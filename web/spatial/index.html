@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neesarg Darji, in three dimensions</title>
+<meta name="description" content="A portfolio you can walk through. Nine shipped apps, 5.3 million crash reports and 26 modules, in a 3D world that also runs in VR and AR.">
+<meta name="theme-color" content="#0A0908">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preload" href="vendor/Fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/three.bundle.min.js">
+</head>
+<body class="intro">
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="fade" aria-hidden="true"></div>
+
+<header id="top">
+  <a id="back" href="../?from=spatial"><span class="wide">Back to the </span><span class="cap">classic site</span></a>
+  <div class="tools">
+    <button id="gyro" type="button" hidden aria-pressed="false">Move to look</button>
+    <button id="ar" type="button" hidden>View in your room</button>
+    <button id="vr" type="button" hidden>Enter VR</button>
+    <button id="sound" type="button" aria-pressed="false">Sound off</button>
+  </div>
+</header>
+
+<main id="intro">
+  <h1>Step through the&nbsp;screen</h1>
+  <p id="introText">I’m Neesarg Darji. I build the apps behind the glass. This is what they look like from the other side.</p>
+  <div class="row" id="introActions">
+    <button id="enter" type="button" class="primary">Step inside</button>
+    <button id="enterQuiet" type="button">Step inside, muted</button>
+  </div>
+</main>
+
+<section id="caption" aria-live="polite">
+  <h2 id="capTitle"></h2>
+  <p id="capText"></p>
+  <div class="row" id="capActions"></div>
+</section>
+
+<aside id="card" aria-label="App details" hidden>
+  <h2 id="cardName"></h2>
+  <p id="cardTag"></p>
+  <p id="cardBlurb"></p>
+  <div class="row">
+    <a id="cardLink" class="primary" target="_blank" rel="noopener">App Store</a>
+    <button id="cardShot" type="button">Next screen</button>
+  </div>
+  <div class="row">
+    <button id="cardPrev" type="button">Previous app</button>
+    <button id="cardNext" type="button">Next app</button>
+    <button id="cardClose" type="button">Put back</button>
+  </div>
+</aside>
+
+<nav id="stops" aria-label="Places in this world">
+  <button id="prev" type="button" aria-label="Previous place">←</button>
+  <ol id="stopList"></ol>
+  <button id="next" type="button" aria-label="Next place">→</button>
+</nav>
+
+<div id="arHud" hidden>
+  <p id="arText">Point your camera at a table or the floor.</p>
+  <button id="arExit" type="button">Leave AR</button>
+</div>
+
+<noscript>This 3D world needs JavaScript. <a href="../">Open the classic site</a>.</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
