@@ -16,7 +16,7 @@ class PhoneHome extends StatelessWidget {
     // A phone's wallpaper does not change with the page theme.
     const p = kLightPalette;
     final apps = ResumeData.featuredWork;
-    final reports = ResumeData.stats[2], cleared = ResumeData.stats[3];
+    final reports = ResumeData.stats[2], live = ResumeData.stats[3];
 
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -65,7 +65,7 @@ class PhoneHome extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _Widget(stat: cleared, fill: p.ink, ink: p.background),
+                  child: _Widget(stat: live, fill: p.ink, ink: p.background),
                 ),
               ],
             ),
@@ -134,10 +134,13 @@ class _Widget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            stat.value,
-            maxLines: 1,
-            style: AppText.display(size: 32, color: ink),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              stat.value,
+              maxLines: 1,
+              style: AppText.display(size: 32, color: ink),
+            ),
           ),
           Text(
             stat.label.split(' · ').first,

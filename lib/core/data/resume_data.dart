@@ -111,8 +111,8 @@ class ResumeData {
   static const List<Stat> stats = [
     Stat(value: '5+', label: 'Years shipping'),
     Stat(value: '11+', label: 'Connected apps · AL OBEIKAN'),
-    Stat(value: '5.3M', label: 'Crash reports analysed'),
-    Stat(value: '116K', label: 'Crashes cleared · one pass'),
+    Stat(value: 'Millions', label: 'Crash reports analysed'),
+    Stat(value: '9', label: 'Apps live on the App Store'),
   ];
 
   static const List<SkillGroup> skillGroups = [
@@ -356,10 +356,8 @@ class ResumeData {
       tag: 'E-Commerce',
       bullets: [
         'Re-developed and stabilized a bilingual (English/Arabic) retail app across cart, checkout and payments.',
-        'Restructured all 26 modules into clean architecture with Bloc/Cubit and a single Dio network layer.',
-        'Analyzed 5.3M crash reports in Luciq and found 71% were network drops, not real crashes.',
-        'Fixed the splash-screen crash behind 25% of reports — one pass cleared 116K crashes for 35K users.',
-        'Defined crash-handling standards and rolled out Shorebird code push and CI/CD.',
+        'Restructured the app into clean architecture with Bloc/Cubit and a single network layer.',
+        'Defined coding standards and rolled out Shorebird code push and CI/CD.',
       ],
     ),
     ExperienceItem(

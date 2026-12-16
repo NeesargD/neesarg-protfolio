@@ -64,16 +64,16 @@ export class Apps {
   }
 }
 
-/* ---------- 5.3 million crash reports. One point is one hundred reports ---------- */
-// The same 53,000 points take three shapes: the storm, a ring, and a thirty-day curve.
-const RING = { y: .35, r: 3.55, hole: 2.25, red: .29 }, DAY = { x: .4, w: 9.6, h: 6.4, y: -3 };
+/* ---------- A storm of crash reports. An illustration, not measured data ---------- */
+// The same points take three shapes: the storm, a ring, and a rising curve.
+const RING = { y: .35, r: 3.55, hole: 2.25, red: .3 }, DAY = { x: .4, w: 9.6, h: 6.4, y: -3 };
 const dayY = v => DAY.y + (.3 + .64 * v) * DAY.h;
 const dayLine = new T.CatmullRomCurve3(CURVE.map((v, i) => V(DAY.x + (i / (CURVE.length - 1) - .5) * DAY.w, dayY(v), 0)), false, 'centripetal');
 export class Storm {
   constructor(world, at) {
     this.step = 0; this.at = at; this.ring = { value: 0 }; this.days = { value: 0 }; this.clear = { value: 0 };
     const g0 = this.g = new T.Group(); g0.position.copy(at); g0.rotation.y = .6; world.root.add(g0);
-    const N = 53000, net = Math.round(N * .71), gone = 1160, r = Math.random, line = dayLine.getPoints(600);
+    const N = 53000, net = Math.round(N * .7), gone = 1600, r = Math.random, line = dayLine.getPoints(600);
     const seed = new Float32Array(N * 4), kind = new Float32Array(N), ring = new Float32Array(N * 3), day = new Float32Array(N * 4);
     const start = Math.PI / 2, red = RING.red * Math.PI * 2, off = red * gone / (N - net);
     for (let i = 0; i < N; i++) {
@@ -115,12 +115,12 @@ export class Storm {
     this.grid = new T.LineSegments(new T.BufferGeometry().setFromPoints([0, 1, 2, 3, 4].flatMap(i => [V(L, DAY.y + DAY.h * i / 4, -.5), V(Rt, DAY.y + DAY.h * i / 4, -.5)])), new T.LineBasicMaterial({ color: '#a9abb4', transparent: true, opacity: 0 })); g0.add(this.grid);
     // [text, steps it shows on, x, y, size, colour, font, also on tall screens]
     this.labels = [
-      ['5.3M', [0], 0, 6.2, 1.5, INK, SERIF, 0],
-      ['71%', [1, 2], 0, RING.y + .3, 1.7, INK, SERIF, 1], ['network drops', [1, 2], 0, RING.y - .85, .42, INK, SANS, 1],
-      ['29%', [1, 2], 4.45, 2.95, 1.1, ACCENT, SERIF, 1], ['real crashes', [1, 2], 4.45, 2.2, .38, ACCENT, SANS, 1],
-      ['116K cleared', [2], -2.35, 4.6, 1, ACCENT, SERIF, 1],
+      ['Millions', [0], 0, 6.2, 1.3, INK, SERIF, 0],
+      ['Noise', [1, 2], 0, RING.y + .3, 1.35, INK, SERIF, 1], ['network drops', [1, 2], 0, RING.y - .85, .42, INK, SANS, 1],
+      ['Signal', [1, 2], 4.5, 2.95, .8, ACCENT, SERIF, 1], ['real crashes', [1, 2], 4.45, 2.3, .38, ACCENT, SANS, 1],
+      ['Cleared', [2], -1.75, 4.6, 1, ACCENT, SERIF, 1],
       ['Sessions without a crash', [3], L + 2.6, top + .85, .44, INK, SANS, 1],
-      ['Before', [3], L + 1.25, dayY(CURVE[0]) + .85, .95, INK, SERIF, 1], ['After', [3], Rt - .85, top + .85, 1.25, ACCENT, SERIF, 1],
+      ['Before', [3], L + 1.25, dayY(CURVE[0]) + 1.2, .95, INK, SERIF, 1], ['After', [3], Rt - .85, top + .85, 1.25, ACCENT, SERIF, 1],
     ].map(([s, on, x, y, size, color, font, tall]) => { const m = label(s, { size, color, font, align: 'center', px: size > .6 ? 200 : 110 }); m.position.set(x, y, .4); m.material.opacity = 0; m.visible = false; Object.assign(m.userData, { on, tall }); g0.add(m); return m; });
   }
   layout(tall) { this.tall = tall; }
@@ -137,20 +137,20 @@ export class Storm {
   }
 }
 
-/* ---------- The rebuild: a tangle of parts becomes 26 modules ---------- */
+/* ---------- The rebuild: a tangle of parts becomes clean modules ---------- */
 const CARD = { w: 1.5, h: .98 };
 export class Modules {
   constructor(world, at) {
     this.clean = false; this.k = 0; const g = this.g = new T.Group(); g.position.copy(at); g.rotation.y = -.6; world.root.add(g);
     const mat = new T.MeshStandardMaterial({ metalness: .1, roughness: .55, emissive: '#ffffff', emissiveIntensity: 0 });
     mat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.42;'); };
-    this.mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, 78); this.mesh.frustumCulled = false; g.add(this.mesh);
+    this.mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, 72); this.mesh.frustumCulled = false; g.add(this.mesh);
     const layer = ['#ffffff', '#d9132b', '#33343a'].map(c => new T.Color(c)), F = 60;
     // Before: an illustration, not a map of the real code.
     const at0 = Array.from({ length: F }, (_, i) => { const n = (i * 23) % F, y = 1 - 2 * (n + .5) / F, a = n * 2.39996, r = Math.sqrt(1 - y * y), o = .62 + .38 * ((i * 37) % F) / F; return V(Math.cos(a) * r * 4.1 * o, y * 2.75 * o, Math.sin(a) * r * 3 * o); });
-    this.slabs = []; for (let i = 0; i < 78; i++) {
+    this.slabs = []; for (let i = 0; i < 72; i++) {
       const f = i % F, s = i < F ? .26 + .64 * Math.exp(-i / 9) : 0;
-      this.slabs.push({ p0: at0[f], q0: new T.Quaternion().setFromEuler(new T.Euler(range(0, 6), range(0, 6), range(0, 6))), s0: V(s, s, s), c0: new T.Color((i * 7) % 10 < 3 ? '#d9132b' : i % 2 ? '#8d8f98' : '#b9bbc3'), c1: layer[i % 3], p1: V(0, 0, 0), s1: V(CARD.w - .16, [.42, .16, .16][i % 3], .34), delay: Math.floor(i / 3) / 26 * .42 + i % 3 * .05 });
+      this.slabs.push({ p0: at0[f], q0: new T.Quaternion().setFromEuler(new T.Euler(range(0, 6), range(0, 6), range(0, 6))), s0: V(s, s, s), c0: new T.Color((i * 7) % 10 < 3 ? '#d9132b' : i % 2 ? '#8d8f98' : '#b9bbc3'), c1: layer[i % 3], p1: V(0, 0, 0), s1: V(CARD.w - .16, [.42, .16, .16][i % 3], .34), delay: Math.floor(i / 3) / 24 * .42 + i % 3 * .05 });
       this.mesh.setColorAt(i, this.slabs[i].c0);
     }
     const pts = [], col = [], red = new T.Color(ACCENT), ink = new T.Color('#6d6f78');
@@ -167,13 +167,13 @@ export class Modules {
     this.calls = new T.InstancedMesh(new T.SphereGeometry(.055, 10, 8), new T.MeshBasicMaterial({ color: ACCENT }), 24); this.calls.frustumCulled = false; g.add(this.calls);
     const text = (s, o) => { const m = label(s, { align: 'center', ...o }); g.add(m); return m; };
     this.before = [text('Before the rebuild', { size: .8, font: SERIF, px: 160 })];
-    this.after = [text('Tangled → modular', { size: .95, font: SERIF, px: 170 }), text('26 modules on one network layer', { size: .27, px: 80 })];
+    this.after = [text('Tangled → modular', { size: .95, font: SERIF, px: 170 }), text('clean modules on one network layer', { size: .27, px: 80 })];
     this.key = ['Screens', 'Rules', 'Data'].map((s, i) => { const m = new T.Group(), b = new T.Mesh(new T.PlaneGeometry(.24, .24), new T.MeshBasicMaterial({ color: i ? layer[i] : '#cfd0d5', transparent: true })), n = label(s, { size: .23, px: 80 }); n.position.x = .24; m.add(b, n); g.add(m); return m; });
     this.d = new T.Object3D(); this.c = new T.Color(); this.layout(false);
   }
-  // Wide: rows of seven and six. Tall: one row of six, then fives.
+  // Wide: four rows of six. Tall: fives, then four.
   layout(tall) {
-    this.tall = tall; const rows = tall ? [6, 5, 5, 5, 5] : [7, 7, 6, 6], W = rows[0] * CARD.w, top = tall ? 2.6 : 1.85, end = top - rows.length * CARD.h; let m = 0;
+    this.tall = tall; const rows = tall ? [5, 5, 5, 5, 4] : [6, 6, 6, 6], W = rows[0] * CARD.w, top = tall ? 2.6 : 1.85, end = top - rows.length * CARD.h; let m = 0;
     rows.forEach((n, r) => { for (let c = 0; c < n; c++, m++) { const x = (c - (n - 1) / 2) * CARD.w, y = top - r * CARD.h; [.16, -.14, -.31].forEach((o, l) => this.slabs[m * 3 + l].p1.set(x, y + o, 0)); this.names[m].position.set(x, y + .16, .19); this.names[m].scale.setScalar(tall ? 1.18 : 1); } });
     this.W = W; this.baseY = end + .02; this.base.position.y = this.baseY; this.baseName.position.set(0, this.baseY, .19);
     // Lanes run behind the cards, down the gaps between full columns and the two sides.

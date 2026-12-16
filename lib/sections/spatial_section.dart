@@ -150,8 +150,8 @@ class _SpatialWindowState extends State<_SpatialWindow> {
                                   maxWidth: 430,
                                 ),
                                 child: Text(
-                                  'Five lights, then go. Pick the apps up, sort 5.3 million crash '
-                                  'reports and untangle 26 modules. It runs in '
+                                  'Five lights, then go. Pick the apps up, sort a storm of crash '
+                                  'reports and untangle the code. It runs in '
                                   'this browser, in VR, and in AR on your '
                                   'own table.',
                                   style: AppText.sans(
