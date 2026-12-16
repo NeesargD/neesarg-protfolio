@@ -16,8 +16,8 @@ const open_ = { email: () => { location.href = 'mailto:' + DATA.contact.email; }
 const STOPS = [
   { name: 'Grid', pos: V(0, EYE, 4), look: V(0, 3.1, -14), title: 'On the grid', text: PHONE ? 'Seven stops to the flag. Swipe up to drive, swipe sideways to look around, tap the track to rev.' : 'Seven stops to the flag. Scroll to drive, drag to look around, click the track to rev.', action: () => 'Start the race' },
   { name: 'Apps', pos: V(0, EYE, -31), look: V(-.5, 1.5, -40), title: 'Nine apps, all live', text: 'Retail, telemedicine, home care and lab visits, all on the App Store. Pick any phone up to see its screens.', action: () => 'Pick one up' },
-  { name: 'Crashes', pos: V(-9, EYE, -51), look: V(-20.6, 4.5, -67), title: '5.3 million crash reports', text: 'Every dot is a hundred crash reports from eXtra’s retail app. Reading them one by one was never going to work.', action: () => ['Sort the noise', 'Fix the splash screen', 'Bring the storm back'][storm.step] },
-  { name: 'Architecture', pos: V(8.5, EYE, -83), look: V(14.6, 2.5, -93), title: '26 tangled modules', text: 'Underneath the same eXtra app sit 26 modules. Here they are before the rebuild.', action: () => modules.clean ? 'Tangle it again' : 'Box, box: untangle it' },
+  { name: 'Crashes', pos: V(-9, EYE, -51), look: V(-20.6, 4.5, -67), title: '5.3 million crash reports', text: 'Every dot is a hundred crash reports. Reading them one by one was never going to work.', action: () => ['Read the telemetry', 'Deploy the fix', 'See the comeback', 'Unleash the storm'][storm.step] },
+  { name: 'Architecture', pos: V(8.5, EYE, -83), look: V(14.6, 2.5, -93), title: 'The tangle', text: 'The code before the rebuild: parts wired into each other, and screens calling the network themselves.', action: () => modules.clean ? 'Rewind to the chaos' : 'Box, box. Rebuild it' },
   { name: 'Healthcare', pos: V(-6, EYE, -111), look: V(-12.4, 2.7, -121), title: 'One case, many hands', text: 'More than 11 connected apps for AL OBEIKAN put patients, doctors, care providers, ambulance crews and admins on the same platform.', action: () => 'Call the doctor' },
   { name: 'Skills', pos: V(4, EYE, -138), look: V(5.2, 13, -162), title: 'Look up', text: 'Five groups of skills, from Dart to agents. Drag to find them all.', action: () => tall() ? 'Next: ' + DATA.skills[(skills.at + 1) % DATA.skills.length].title : '' },
   { name: 'Contact', pos: V(0, EYE, -166), look: V(-.45, 1.45, -174), title: 'Chequered flag', text: `Open to work. ${DATA.contact.role}, based in ${DATA.contact.location}.`, links: true },
@@ -49,8 +49,8 @@ const WIDE = STOPS.map(s => s.look), TALL = WIDE.map(l => l.clone()), lookCurve 
 // caption: [centre, width, height] in metres, whatever the size of the phone.
 const FITS = [null,
   () => [V(0, 4.75, -41), 7.5, 5.5],
-  () => storm.step ? [V(-20, 4.75, -67), 10.5, 8] : [V(-20, 4.9, -67), 10.8, 10.6],
-  () => modules.clean ? [V(16, 2.95, -93), 8.4, 5.8] : [V(16, 3.1, -93), 6.8, 6.8],
+  () => storm.step ? [V(-20, 5, -67), 11.4, 9.8] : [V(-20, 4.9, -67), 10.8, 10.6],
+  () => modules.clean ? [V(16, 3.75, -93), 8.7, 7.8] : [V(16, 3.1, -93), 7.6, 6.4],
   () => [V(-11.5, 3.5, -121), 9, 6.5],
   () => { const p = skills.parts[skills.at]; return [skills.g.localToWorld(p.mid.clone()), 9, p.rows * 1.25 + 1]; },
   () => [V(0, 2.5, -171), 3.1, 3.75]];
@@ -102,8 +102,8 @@ function tell(i) {
   const s = STOPS[i];
   // Fewer words on a phone, which leaves more room for the work itself.
   if (tall() && !xr?.mode) {
-    if (s.name === 'Crashes') return [[s.title, '71% weren’t crashes', '116K crashes, one pass'][storm.step], ['Every dot is a hundred crash reports from eXtra’s retail app.', 'They were network drops. The red that’s left is the real problem.', 'One splash-screen fix cleared 116,000 crashes for 35,000 users.'][storm.step]];
-    if (s.name === 'Architecture') return modules.clean ? ['Clean architecture', 'All 26 modules in the same three layers, on one Dio network layer.'] : [s.title, 'The eXtra app’s 26 modules, before the rebuild.'];
+    if (s.name === 'Crashes') return [[s.title, '71% weren’t crashes', '116K crashes, one pass', 'The comeback'][storm.step], ['Every dot is a hundred crash reports. Too many to read one by one.', 'They were network drops. The red slice is the real problem.', 'One splash-screen fix cleared 116,000 crashes for 35,000 users.', 'Crash-free sessions climbed as the team’s fixes reached people. Real shape, private figures.'][storm.step]];
+    if (s.name === 'Architecture') return modules.clean ? ['26 clean modules', 'Screens on top, rules in the middle, data below, on one Dio network layer.'] : [s.title, 'Before the rebuild: parts wired into each other, screens calling the network themselves.'];
     if (s.name === 'Healthcare') return [s.title, '11+ connected apps for AL OBEIKAN, all working on the same patient case.'];
     if (s.name === 'Contact') return [s.title, (race.lap ? `Your lap: ${clock(race.lap)}. ` : '') + `Open to work, based in ${DATA.contact.location}.`];
     if (s.name === 'Skills') return [DATA.skills[skills.at].title, `Skills, group ${skills.at + 1} of ${DATA.skills.length}.`];
@@ -111,25 +111,33 @@ function tell(i) {
   if (s.name === 'Contact' && race.lap) return ['Chequered flag', `Your lap: ${clock(race.lap)}. ${s.text}`];
   if (s.name === 'Apps' && race.react != null && !race.told) { race.told = true; return [race.react < 0 ? 'Jump start!' : race.react ? `${race.react.toFixed(3)} s off the line` : 'Lights out', (race.react < 0 ? 'No penalty this time. ' : race.react ? 'That was your reaction time. ' : '') + (tall() ? 'Nine live apps. Tap any phone to pick it up.' : s.text)]; }
   if (s.name === 'Grid' && xr?.mode) return [s.title, 'Use the buttons on this panel, or push a thumbstick, to travel. Point at things to pick them up.'];
-  if (s.name === 'Crashes') return [[s.title, '71% weren’t crashes at all', '116K crashes, one pass'][storm.step], [s.text, 'They were network drops, now lying quietly on the ground. The red that’s left is the real problem.', 'Fixing a splash-screen crash cleared 116,000 crashes for 35,000 users. Those are the red dots flying out, drawn to the same scale.'][storm.step]];
-  if (s.name === 'Architecture' && modules.clean) return ['Clean architecture', 'All 26 modules, each split into the same three layers, with state in Bloc and Cubit and a single Dio network layer underneath.'];
+  if (s.name === 'Crashes') return [[s.title, '71% weren’t crashes at all', '116K crashes, one pass', 'The comeback'][storm.step], [s.text, 'The same dots, sorted. Most were network drops. The red slice is the real problem.', 'Fixing a splash-screen crash cleared 116,000 crashes for 35,000 users. Those are the red dots flying out, drawn to the same scale.', 'Crash-free sessions climbed as the team’s fixed releases reached people. The shape is real; the figures stay private.'][storm.step]];
+  if (s.name === 'Architecture' && modules.clean) return ['26 clean modules', 'The same app after the rebuild: screens, rules and data kept apart, with state in Bloc and Cubit and one Dio network layer.'];
   return [s.title, s.text];
 }
 const say = text => caption(STOPS[stop].title, text);
 function setStop(i) {
   stop = i; STOPS.forEach((s, j) => { s.li.classList.toggle('now', j === i); j === i ? s.btn.setAttribute('aria-current', 'step') : s.btn.removeAttribute('aria-current'); });
   document.body.classList.toggle('still', i > 4);
-  $('prev').disabled = i === 0; $('next').disabled = i === END; caption(...tell(i));
+  $('prev').disabled = i === 0; $('next').disabled = i === END; caption(...tell(i)); demo();
+}
+// Left alone, the tornado runs through its graphs and back once, and the tangle
+// clears itself. Pressing the button takes over.
+let demoTimer;
+function demo() {
+  clearInterval(demoTimer); const name = STOPS[stop].name; if (CALM || xr?.mode || !(name === 'Crashes' ? !storm.step : name === 'Architecture' && !modules.clean)) return;
+  demoTimer = setInterval(() => { if (document.hidden || !inside || Math.abs(want - u) > .05) return; act('demo'); if (name === 'Architecture' || !storm.step) clearInterval(demoTimer); }, 7000);
 }
 $('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
 function go(d) { if (xr?.mode === 'vr') { const i = clamp(stop + d, 0, END); u = want = i; placeRig(); setStop(i); release(); } else travel(Math.round(want) + d); }
 
-function act() {
+function act(by) {
+  if (by !== 'demo') clearInterval(demoTimer);
   switch (STOPS[stop].name) {
     case 'Grid': return CALM || xr.mode ? go(1) : startLights();
     case 'Apps': return pick(apps.phones[0]);
     case 'Crashes': {
-      const s = storm.advance(); sound.storm([.5, .1, .05][s]); sound.chord([110, 220, 293.7][s], s ? undefined : [0, 3, 6]);
+      const s = storm.advance(); sound.storm([.5, .1, .05, .05][s]); sound.chord([110, 220, 293.7, 329.6][s], s ? undefined : [0, 3, 6]);
       return caption(...tell(stop));
     }
     case 'Architecture': { const c = modules.advance(); sound.chord(c ? 261.6 : 130.8, c ? undefined : [0, 1, 6]); } return caption(...tell(stop));

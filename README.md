@@ -46,8 +46,8 @@ lights to the chequered flag.
 | Place | What it shows |
 | --- | --- |
 | Apps | The nine App Store apps as phones you can pick up, turn and flip through |
-| Crashes | 53,000 points, one per hundred of eXtra's 5.3M reports; sort them to see the 71/29 split |
-| Architecture | 26 tangled modules that snap into three layers on one network layer |
+| Crashes | 53,000 points, one per hundred of 5.3M reports. The tornado turns into a ring (the 71/29 split), then the curve of crash-free sessions, then back |
+| Architecture | An illustrated tangle that becomes 26 named modules on one network layer |
 | Healthcare | Five roles sharing one patient case, with a call that rings from where the doctor is |
 | Skills | Five groups of skills overhead |
 | Contact | The chequered flag, a driver card and ways to get in touch |
@@ -64,6 +64,7 @@ lights to the chequered flag.
 - **Content** comes from `resume_data.dart`. After editing it, run
   `dart run tool/export_spatial_data.dart` (a test fails if you forget). The numbers in the
   captions and exhibits (5.3M, 71%, 116K, 26) are written in `main.js` and `exhibits.js`.
+  The curve's shape and the module names are in `work.js`.
 
 ## Run
 
