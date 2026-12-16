@@ -4,7 +4,7 @@ export const DATA = {
     "name": "Neesarg Darji",
     "role": "Senior Flutter Developer",
     "email": "nisd997@gmail.com",
-    "linkedIn": "https://www.linkedin.com/in/neesarg-darji",
+    "linkedIn": "https://www.linkedin.com/in/neesarg-darji-003358200/",
     "location": "Ahmedabad, India"
   },
   "intro": "5+ years shipping production iOS and Android apps in healthcare and e-commerce. I own architecture, coding standards and releases — with a focus on data-driven crash reduction and app stability.",

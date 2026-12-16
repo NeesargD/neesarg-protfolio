@@ -87,7 +87,7 @@ class ResumeData {
     role: 'Senior Flutter Developer',
     phone: '+91 74050 69568',
     email: 'nisd997@gmail.com',
-    linkedIn: 'https://www.linkedin.com/in/neesarg-darji',
+    linkedIn: 'https://www.linkedin.com/in/neesarg-darji-003358200/',
     location: 'Ahmedabad, India',
   );
 
