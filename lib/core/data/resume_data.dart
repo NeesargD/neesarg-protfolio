@@ -45,7 +45,10 @@ class Stat {
   final String label;
 }
 
-/// A featured project for the visual phone-mockup gallery.
+/// Where a featured project lives, which decides its mockup and link label.
+enum WorkKind { appStore, googlePlay, web }
+
+/// A featured project for the "Selected Work" gallery.
 ///
 /// [shots] are asset paths. Drop matching PNG/JPGs into `assets/work/` and they
 /// render automatically; until then a styled placeholder is shown.
@@ -57,20 +60,45 @@ class WorkProject {
     required this.shots,
     required this.icon,
     required this.url,
+    this.kind = WorkKind.appStore,
+    this.mobileShots = const [],
   });
 
   final String name;
   final String tag;
   final String blurb;
 
-  /// App Store screenshot asset paths (the focused card cycles through these).
+  /// Screenshot asset paths (the focused card cycles through these). For a
+  /// [WorkKind.web] project these are desktop browser captures.
   final List<String> shots;
 
   /// App icon asset path.
   final String icon;
 
-  /// App Store listing URL.
+  /// Store listing or website URL.
   final String url;
+
+  final WorkKind kind;
+
+  /// Phone-width captures of a web project, shown in the phone layout.
+  final List<String> mobileShots;
+
+  bool get isWeb => kind == WorkKind.web;
+
+  /// Screens to show in a portrait card.
+  List<String> get phoneShots => mobileShots.isEmpty ? shots : mobileShots;
+
+  String get linkLabel => switch (kind) {
+    WorkKind.appStore => 'View on App Store',
+    WorkKind.googlePlay => 'Get it on Google Play',
+    WorkKind.web => 'Visit website',
+  };
+
+  String get shortLinkLabel => switch (kind) {
+    WorkKind.appStore => 'App Store',
+    WorkKind.googlePlay => 'Google Play',
+    WorkKind.web => 'Website',
+  };
 }
 
 class SkillGroup {
@@ -193,8 +221,8 @@ class ResumeData {
     'Gemini',
   ];
 
-  /// Live, shipped apps (real App Store listings). Screenshots + icons are
-  /// pulled from the App Store and bundled under `assets/work/`.
+  /// Live, shipped work: App Store and Google Play apps plus web platforms.
+  /// Screenshots + icons are bundled under `assets/work/`.
   static const List<WorkProject> featuredWork = [
     WorkProject(
       name: 'eXtra',
@@ -210,6 +238,32 @@ class ResumeData {
       ],
       icon: 'assets/work/extra_icon.jpg',
       url: 'https://apps.apple.com/in/app/extra/id584430757',
+    ),
+    WorkProject(
+      name: 'Bay Tech Services',
+      tag: 'Web · Invoicing Admin',
+      blurb:
+          'Website and invoicing admin portal in Flutter web for a Bay Area '
+          'machining and maintenance firm — services, work gallery, quote '
+          'requests and an AI assistant.',
+      kind: WorkKind.web,
+      shots: [
+        'assets/work/bay_tech_web_1.jpg',
+        'assets/work/bay_tech_web_2.jpg',
+        'assets/work/bay_tech_web_3.jpg',
+        'assets/work/bay_tech_web_4.jpg',
+        'assets/work/bay_tech_web_5.jpg',
+        'assets/work/bay_tech_web_6.jpg',
+      ],
+      mobileShots: [
+        'assets/work/bay_tech_mobile_1.jpg',
+        'assets/work/bay_tech_mobile_2.jpg',
+        'assets/work/bay_tech_mobile_3.jpg',
+        'assets/work/bay_tech_mobile_4.jpg',
+        'assets/work/bay_tech_mobile_5.jpg',
+      ],
+      icon: 'assets/work/bay_tech_icon.jpg',
+      url: 'https://bay-techservices.com/',
     ),
     WorkProject(
       name: 'Saned Health',
@@ -240,6 +294,23 @@ class ResumeData {
       ],
       icon: 'assets/work/second_opinion_icon.jpg',
       url: 'https://apps.apple.com/in/app/second-opinion/id6446490163',
+    ),
+    WorkProject(
+      name: 'Open edX',
+      tag: 'E-Learning',
+      blurb:
+          'Mobile client for Open edX servers — discover and enroll in '
+          'courses, follow programs, and learn through video lessons, '
+          'discussions and handouts.',
+      kind: WorkKind.googlePlay,
+      shots: [
+        'assets/work/open_edx_1.jpg',
+        'assets/work/open_edx_2.jpg',
+        'assets/work/open_edx_3.jpg',
+        'assets/work/open_edx_4.jpg',
+      ],
+      icon: 'assets/work/open_edx_icon.jpg',
+      url: 'https://play.google.com/store/apps/details?id=io.codetrade.openedx',
     ),
     WorkProject(
       name: 'M-Provider',

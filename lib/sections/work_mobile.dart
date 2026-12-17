@@ -35,7 +35,9 @@ class _WorkMobileState extends State<WorkMobile> {
 
   void _tap(int i) {
     if (i != _at) return _go(i);
-    setState(() => _shot[i] = ((_shot[i] ?? 0) + 1) % _apps[i].shots.length);
+    setState(
+      () => _shot[i] = ((_shot[i] ?? 0) + 1) % _apps[i].phoneShots.length,
+    );
   }
 
   @override
@@ -136,7 +138,7 @@ class _WorkMobileState extends State<WorkMobile> {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: OutlinePill(
-                          label: 'App Store',
+                          label: app.shortLinkLabel,
                           icon: Icons.arrow_outward,
                           onTap: () => widget.onOpen(app),
                         ),
@@ -189,7 +191,8 @@ class _Shot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final n = app.shots.length;
+    final shots = app.phoneShots;
+    final n = shots.length;
     return Semantics(
       button: true,
       label: '${app.name}, screen ${index + 1} of $n',
@@ -207,7 +210,7 @@ class _Shot extends StatelessWidget {
                 AnimatedSwitcher(
                   duration: AppMotion.fast,
                   child: Image.asset(
-                    app.shots[index],
+                    shots[index],
                     key: ValueKey(index),
                     width: double.infinity,
                     height: double.infinity,

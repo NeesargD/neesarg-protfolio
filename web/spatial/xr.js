@@ -1,4 +1,4 @@
-// WebXR: walk the world in a headset, or put the nine phones on your own table.
+// WebXR: walk the world in a headset, or put the phones on your own table.
 import * as T from './vendor/three.bundle.min.js';
 import { DATA } from './data.js';
 import { SERIF, SANS, INK, makePhone, photo } from './kit.js';
@@ -52,13 +52,13 @@ export class XR {
     b('Back', 52, 180); if (action) b(action, 252, 520, true); b('Next', 792, 180); this.pt.needsUpdate = true;
   }
 
-  /* Nine phones at true size: 15 cm tall, standing in an arc you can lean over. */
+  /* The phones at true size: 15 cm tall, standing in an arc you can lean over. */
   #table(scene) {
     const g = this.table = new T.Group(); g.visible = false; scene.add(g); this.tablePhones = [];
     const shadow = document.createElement('canvas'); shadow.width = shadow.height = 64; const sx = shadow.getContext('2d'), sg = sx.createRadialGradient(32, 32, 2, 32, 32, 31); sg.addColorStop(0, 'rgba(0,0,0,.6)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); sx.fillStyle = sg; sx.fillRect(0, 0, 64, 64);
     const st = new T.CanvasTexture(shadow), H = .15;
     DATA.apps.forEach((app, i) => {
-      const a = (i - 4) * .3, p = makePhone(/extra|saned_health|second_opinion/.test(app.shots[0]) ? 783 / 1392 : 600 / 1300); p.scale.setScalar(H); p.position.set(Math.sin(a) * .42, H / 2 + .004, .42 - Math.cos(a) * .42); p.rotation.set(-.12, -a, 0, 'YXZ');
+      const a = (i - (DATA.apps.length - 1) / 2) * (2.4 / (DATA.apps.length - 1)), p = makePhone(/extra|saned_health|second_opinion/.test(app.shots[0]) ? 783 / 1392 : 600 / 1300); p.scale.setScalar(H); p.position.set(Math.sin(a) * .42, H / 2 + .004, .42 - Math.cos(a) * .42); p.rotation.set(-.12, -a, 0, 'YXZ');
       const s = new T.Mesh(new T.PlaneGeometry(.15, .07), new T.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false })); s.rotation.set(-Math.PI / 2, 0, a); s.position.set(p.position.x, .001, p.position.z);
       p.userData.app = app; p.userData.shot = 0; p.userData.hit.userData.phone = p; g.add(s, p); this.tablePhones.push(p);
     });

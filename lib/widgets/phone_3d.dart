@@ -12,7 +12,7 @@ import 'phone_home.dart';
 
 /// A realistic phone as a true 3D object (Matrix4 perspective). At rest it sits
 /// to the RIGHT, angled, lit and cursor-reactive, its screen showing the
-/// nine shipped apps. As [progress] grows (driven by scroll) it
+/// shipped projects. As [progress] grows (driven by scroll) it
 /// swings to centre, faces the viewer and zooms in — so its screen fills the
 /// viewport and hands off to the real (mobile-framed) page.
 class Phone3D extends StatefulWidget {

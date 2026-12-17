@@ -24,14 +24,17 @@ String buildSpatialData() {
     'intro': ResumeData.intro,
     'resume': ResumeData.resumeFile,
     'apps': [
+      // Every project stands on the track as a phone, so web work brings
+      // its phone-width captures.
       for (final w in ResumeData.featuredWork)
         {
           'name': w.name,
           'tag': w.tag,
           'blurb': w.blurb,
-          'shots': w.shots,
+          'shots': w.phoneShots,
           'icon': w.icon,
           'url': w.url,
+          'link': w.shortLinkLabel,
         },
     ],
     'skills': [

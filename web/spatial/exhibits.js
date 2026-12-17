@@ -13,13 +13,16 @@ const glowTex = (() => {
 const glow = (color, size, opacity = .6) => { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, opacity, transparent: true, depthWrite: false })); s.scale.setScalar(size); return s; };
 const billboard = (m, cam) => { const p = cam.getWorldPosition(V(0, 0, 0)), q = m.getWorldPosition(V(0, 0, 0)); m.rotation.y = Math.atan2(p.x - q.x, p.z - q.z) - (m.parent?.rotation.y ?? 0); };
 
-/* ---------- Nine shipped apps, standing in a horseshoe ---------- */
+/* ---------- Every shipped project, standing in a horseshoe ---------- */
 export class Apps {
   constructor(world, at) {
     this.phones = []; this.held = null; this.tags = []; this.at = at;
-    const order = [4, 3, 5, 2, 6, 1, 7, 0, 8];           // app 0 hangs over the way out; the rest fan outwards
+    // App 0 hangs over the way out; the rest fan outwards, alternating sides,
+    // and the arc keeps the width it had with nine.
+    const n = DATA.apps.length, mid = (n - 1) >> 1, step = .305 * 8 / (n - 1);
+    const order = DATA.apps.map((_, i) => mid + (i % 2 ? -1 : 1) * Math.ceil(i / 2));
     DATA.apps.forEach((app, i) => {
-      const slot = order[i] - 4, a = slot * .305 + Math.sign(slot) * .03, key = slot === 0, R = key ? 11 : 9.4, H = key ? 2.7 : 2.45;
+      const slot = order[i] - mid, a = slot * step + Math.sign(slot) * .03, key = slot === 0, R = key ? 11 : 9.4, H = key ? 2.7 : 2.45;
       const home = new T.Group(); home.position.set(at.x + Math.sin(a) * R, key ? 4.35 : 1.62, at.z - Math.cos(a) * R); home.rotation.y = -a; home.scale.setScalar(H);
       world.root.add(home);
       const aspect = /extra|saned_health|second_opinion/.test(app.shots[0]) ? 783 / 1392 : 600 / 1300;
@@ -32,12 +35,14 @@ export class Apps {
     });
     this.hits = this.phones.map(p => p.userData.hit);
   }
-  // Tall screens can't see a horseshoe, so the nine stand as a wall: five over four.
+  // Tall screens can't see a horseshoe, so the phones stand as a wall in two
+  // rows, sized to keep the width that five across had.
   layout(tall) {
     this.tall = tall; this.tags.forEach(m => { m.visible = !tall; });
+    const n = this.phones.length, cols = Math.ceil(n / 2), k = Math.min(1, 5 / cols);
     this.phones.forEach(p => {
-      const { home, arc, i } = p.userData, top = i < 5, c = top ? i - 2 : i - 6.5;
-      if (tall) { home.position.set(this.at.x + c * 1.5, top ? 6.1 : 3.4, this.at.z - 9.4); home.rotation.y = 0; home.scale.setScalar(2.5); }
+      const { home, arc, i } = p.userData, top = i < cols, c = top ? i - (cols - 1) / 2 : i - cols - (n - cols - 1) / 2;
+      if (tall) { home.position.set(this.at.x + c * 1.5 * k, top ? 6.1 : 6.1 - 2.7 * k, this.at.z - 9.4); home.rotation.y = 0; home.scale.setScalar(2.5 * k); }
       else { home.position.copy(arc.pos); home.rotation.y = arc.yaw; home.scale.setScalar(arc.H); }
     });
   }

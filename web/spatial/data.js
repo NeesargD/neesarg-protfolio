@@ -21,7 +21,23 @@ export const DATA = {
         "assets/work/extra_4.png"
       ],
       "icon": "assets/work/extra_icon.jpg",
-      "url": "https://apps.apple.com/in/app/extra/id584430757"
+      "url": "https://apps.apple.com/in/app/extra/id584430757",
+      "link": "App Store"
+    },
+    {
+      "name": "Bay Tech Services",
+      "tag": "Web · Invoicing Admin",
+      "blurb": "Website and invoicing admin portal in Flutter web for a Bay Area machining and maintenance firm — services, work gallery, quote requests and an AI assistant.",
+      "shots": [
+        "assets/work/bay_tech_mobile_1.jpg",
+        "assets/work/bay_tech_mobile_2.jpg",
+        "assets/work/bay_tech_mobile_3.jpg",
+        "assets/work/bay_tech_mobile_4.jpg",
+        "assets/work/bay_tech_mobile_5.jpg"
+      ],
+      "icon": "assets/work/bay_tech_icon.jpg",
+      "url": "https://bay-techservices.com/",
+      "link": "Website"
     },
     {
       "name": "Saned Health",
@@ -34,7 +50,8 @@ export const DATA = {
         "assets/work/saned_health_4.png"
       ],
       "icon": "assets/work/saned_health_icon.jpg",
-      "url": "https://apps.apple.com/in/app/saned-health/id1583962496"
+      "url": "https://apps.apple.com/in/app/saned-health/id1583962496",
+      "link": "App Store"
     },
     {
       "name": "Second Opinion",
@@ -47,7 +64,22 @@ export const DATA = {
         "assets/work/second_opinion_4.png"
       ],
       "icon": "assets/work/second_opinion_icon.jpg",
-      "url": "https://apps.apple.com/in/app/second-opinion/id6446490163"
+      "url": "https://apps.apple.com/in/app/second-opinion/id6446490163",
+      "link": "App Store"
+    },
+    {
+      "name": "Open edX",
+      "tag": "E-Learning",
+      "blurb": "Mobile client for Open edX servers — discover and enroll in courses, follow programs, and learn through video lessons, discussions and handouts.",
+      "shots": [
+        "assets/work/open_edx_1.jpg",
+        "assets/work/open_edx_2.jpg",
+        "assets/work/open_edx_3.jpg",
+        "assets/work/open_edx_4.jpg"
+      ],
+      "icon": "assets/work/open_edx_icon.jpg",
+      "url": "https://play.google.com/store/apps/details?id=io.codetrade.openedx",
+      "link": "Google Play"
     },
     {
       "name": "M-Provider",
@@ -60,7 +92,8 @@ export const DATA = {
         "assets/work/m_provider_4.png"
       ],
       "icon": "assets/work/m_provider_icon.jpg",
-      "url": "https://apps.apple.com/in/app/m-provider/id6745809309"
+      "url": "https://apps.apple.com/in/app/m-provider/id6745809309",
+      "link": "App Store"
     },
     {
       "name": "GlobCare",
@@ -73,7 +106,8 @@ export const DATA = {
         "assets/work/globcare_4.png"
       ],
       "icon": "assets/work/globcare_icon.jpg",
-      "url": "https://apps.apple.com/in/app/globcare/id1613719569"
+      "url": "https://apps.apple.com/in/app/globcare/id1613719569",
+      "link": "App Store"
     },
     {
       "name": "Farabi Lab Home Care",
@@ -86,7 +120,8 @@ export const DATA = {
         "assets/work/farabi_home_care_4.png"
       ],
       "icon": "assets/work/farabi_home_care_icon.jpg",
-      "url": "https://apps.apple.com/in/app/farabi-lab-home-care/id6618148993"
+      "url": "https://apps.apple.com/in/app/farabi-lab-home-care/id6618148993",
+      "link": "App Store"
     },
     {
       "name": "Second Opinion · Doctors",
@@ -99,7 +134,8 @@ export const DATA = {
         "assets/work/second_opinion_doctors_4.png"
       ],
       "icon": "assets/work/second_opinion_doctors_icon.jpg",
-      "url": "https://apps.apple.com/in/app/second-opinion-doctors/id6590627881"
+      "url": "https://apps.apple.com/in/app/second-opinion-doctors/id6590627881",
+      "link": "App Store"
     },
     {
       "name": "Saned Health Provider",
@@ -112,7 +148,8 @@ export const DATA = {
         "assets/work/saned_health_provider_4.png"
       ],
       "icon": "assets/work/saned_health_provider_icon.jpg",
-      "url": "https://apps.apple.com/in/app/saned-health-provider/id6449666704"
+      "url": "https://apps.apple.com/in/app/saned-health-provider/id6449666704",
+      "link": "App Store"
     },
     {
       "name": "Saned Care Provider",
@@ -125,7 +162,8 @@ export const DATA = {
         "assets/work/saned_care_provider_4.png"
       ],
       "icon": "assets/work/saned_care_provider_icon.jpg",
-      "url": "https://apps.apple.com/in/app/saned-care-provider/id1631325091"
+      "url": "https://apps.apple.com/in/app/saned-care-provider/id1631325091",
+      "link": "App Store"
     }
   ],
   "skills": [

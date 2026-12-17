@@ -14,8 +14,8 @@ import '../widgets/reveal.dart';
 import '../widgets/section_header.dart';
 import 'work_mobile.dart';
 
-/// "Selected Work" — a focused coverflow walkthrough of real, shipped App Store
-/// apps. One app is in sharp focus; neighbours scale down and dim. Auto-advances
+/// "Selected Work" — a focused coverflow walkthrough of real, shipped apps
+/// and web platforms. One app is in sharp focus; neighbours scale down and dim. Auto-advances
 /// (pauses on hover/drag, stops off-screen) and each card links to its listing.
 class WorkSection extends StatelessWidget {
   const WorkSection({super.key});
@@ -73,9 +73,9 @@ class WorkSection extends StatelessWidget {
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 520),
                             child: Text(
-                              'Live apps on the App Store — a healthcare '
-                              'platform of connected apps, plus retail at '
-                              'national scale.',
+                              'Live on the App Store, Google Play and the web — '
+                              'a healthcare platform of connected apps, retail '
+                              'at national scale, e-learning and more.',
                               style: AppText.sans(
                                 size: 16,
                                 height: 1.55,
@@ -361,6 +361,9 @@ class _CardState extends State<_Card> {
   @override
   Widget build(BuildContext context) {
     context.watchTheme();
+    if (widget.project.isWeb) {
+      return LayoutBuilder(builder: (context, box) => _buildWeb(box.maxWidth));
+    }
     final shots = widget.project.shots;
     final n = _n;
     final shotW = widget.width * 0.58;
@@ -446,6 +449,173 @@ class _CardState extends State<_Card> {
       ),
     );
   }
+
+  /// A web project: the same rotating deck, as desktop browser windows. Three
+  /// windows show at a time and the deck works through every screenshot.
+  Widget _buildWeb(double room) {
+    final shots = widget.project.shots;
+    final n = _n;
+    final frameW = (widget.width * 1.4).clamp(0.0, room * 0.9);
+    final frameH = frameW * 900 / 1440 + _BrowserFrame.barH;
+    final host = Uri.parse(widget.project.url).host;
+
+    final entries = <({int z, Widget w})>[];
+    for (var slot = 0; slot < n; slot++) {
+      final i = (_rot + slot) % shots.length;
+      final s = _slot(slot);
+      final lift = slot == 0 ? 0.0 : -frameH * (widget.play ? 0.16 : 0.06);
+      entries.add((
+        z: s.z,
+        w: AnimatedContainer(
+          key: ValueKey('frame-$i'),
+          duration: const Duration(milliseconds: 620),
+          curve: AppMotion.expo,
+          width: frameW,
+          height: frameH,
+          transform: Matrix4.identity()
+            ..translateByDouble(s.dx * 0.7, lift, 0, 1)
+            ..rotateZ(s.rot * 0.35)
+            ..scaleByDouble(s.scale, s.scale, 1, 1),
+          transformAlignment: Alignment.center,
+          child: _BrowserFrame(
+            host: host,
+            shot: shots[i],
+            width: frameW,
+            label: widget.project.name,
+            badge: AnimatedOpacity(
+              opacity: slot == 0 ? 1 : 0,
+              duration: AppMotion.fast,
+              child: _IconBadge(asset: widget.project.icon),
+            ),
+          ),
+        ),
+      ));
+    }
+    entries.sort((a, b) => a.z.compareTo(b.z));
+
+    return CursorRegion(
+      label: 'view',
+      onTap: widget.onTap,
+      child: SizedBox(
+        width: frameW,
+        height: widget.height,
+        child: Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [for (final e in entries) e.w],
+        ),
+      ),
+    );
+  }
+}
+
+/// A desktop browser window around a website screenshot.
+class _BrowserFrame extends StatelessWidget {
+  const _BrowserFrame({
+    required this.host,
+    required this.shot,
+    required this.width,
+    required this.label,
+    required this.badge,
+  });
+
+  static const barH = 28.0;
+
+  final String host;
+  final String shot;
+  final double width;
+  final String label;
+  final Widget badge;
+
+  @override
+  Widget build(BuildContext context) {
+    context.watchTheme();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.lineStrong),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 44,
+            spreadRadius: -10,
+            offset: const Offset(0, 24),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11),
+        child: Column(
+          children: [
+            SizedBox(
+              height: barH,
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  for (final c in const [
+                    Color(0xFFFF5F57),
+                    Color(0xFFFEBC2E),
+                    Color(0xFF28C840),
+                  ])
+                    Container(
+                      width: 9,
+                      height: 9,
+                      margin: const EdgeInsets.only(right: 6),
+                      decoration: BoxDecoration(
+                        color: c,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Container(
+                      height: 17,
+                      margin: const EdgeInsets.only(right: 40),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        host,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.sans(size: 10.5, color: AppColors.muted),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    shot,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    cacheWidth: (width * MediaQuery.devicePixelRatioOf(context))
+                        .round(),
+                    filterQuality: FilterQuality.medium,
+                    errorBuilder: (_, _, _) => _ShotPlaceholder(label: label),
+                  ),
+                  Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: badge,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The active-app details panel below the carousel; animates on change.
@@ -521,7 +691,7 @@ class _Details extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 26),
-        _AppStoreButton(onTap: onOpen),
+        _AppStoreButton(label: project.linkLabel, onTap: onOpen),
       ],
     );
 
@@ -663,7 +833,8 @@ class _ArrowButtonState extends State<_ArrowButton> {
 }
 
 class _AppStoreButton extends StatefulWidget {
-  const _AppStoreButton({required this.onTap});
+  const _AppStoreButton({required this.label, required this.onTap});
+  final String label;
   final VoidCallback onTap;
 
   @override
@@ -695,7 +866,7 @@ class _AppStoreButtonState extends State<_AppStoreButton> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'View on App Store',
+                widget.label,
                 style: AppText.sans(
                   size: 15,
                   weight: FontWeight.w600,

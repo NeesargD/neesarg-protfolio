@@ -15,7 +15,7 @@ const open_ = { email: () => { location.href = 'mailto:' + DATA.contact.email; }
 
 const STOPS = [
   { name: 'Grid', pos: V(0, EYE, 4), look: V(0, 3.1, -14), title: 'On the grid', text: PHONE ? 'Seven stops to the flag. Swipe up to drive, swipe sideways to look around, tap the track to rev.' : 'Seven stops to the flag. Scroll to drive, drag to look around, click the track to rev.', action: () => 'Start the race' },
-  { name: 'Apps', pos: V(0, EYE, -31), look: V(-.5, 1.5, -40), title: 'Nine apps, all live', text: 'Retail, telemedicine, home care and lab visits, all on the App Store. Pick any phone up to see its screens.', action: () => 'Pick one up' },
+  { name: 'Apps', pos: V(0, EYE, -31), look: V(-.5, 1.5, -40), title: 'Eleven projects, all live', text: 'Retail, telemedicine, home care, e-learning and an industrial web platform, live on the App Store, Google Play and the web. Pick any phone up to see its screens.', action: () => 'Pick one up' },
   { name: 'Crashes', pos: V(-9, EYE, -51), look: V(-20.6, 4.5, -67), title: 'A storm of crash reports', text: 'I’ve worked through crash reports by the million. Reading them one by one was never going to work.', action: () => ['Read the telemetry', 'Deploy the fix', 'See the comeback', 'Unleash the storm'][storm.step] },
   { name: 'Architecture', pos: V(8.5, EYE, -83), look: V(14.6, 2.5, -93), title: 'The tangle', text: 'What an app looks like before a rebuild: parts wired into each other, and screens calling the network themselves.', action: () => modules.clean ? 'Rewind to the chaos' : 'Box, box. Rebuild it' },
   { name: 'Healthcare', pos: V(-6, EYE, -111), look: V(-12.4, 2.7, -121), title: 'One case, many hands', text: 'More than 11 connected apps for AL OBEIKAN put patients, doctors, care providers, ambulance crews and admins on the same platform.', action: () => 'Call the doctor' },
@@ -109,7 +109,7 @@ function tell(i) {
     if (s.name === 'Skills') return [DATA.skills[skills.at].title, `Skills, group ${skills.at + 1} of ${DATA.skills.length}.`];
   }
   if (s.name === 'Contact' && race.lap) return ['Chequered flag', `Your lap: ${clock(race.lap)}. ${s.text}`];
-  if (s.name === 'Apps' && race.react != null && !race.told) { race.told = true; return [race.react < 0 ? 'Jump start!' : race.react ? `${race.react.toFixed(3)} s off the line` : 'Lights out', (race.react < 0 ? 'No penalty this time. ' : race.react ? 'That was your reaction time. ' : '') + (tall() ? 'Nine live apps. Tap any phone to pick it up.' : s.text)]; }
+  if (s.name === 'Apps' && race.react != null && !race.told) { race.told = true; return [race.react < 0 ? 'Jump start!' : race.react ? `${race.react.toFixed(3)} s off the line` : 'Lights out', (race.react < 0 ? 'No penalty this time. ' : race.react ? 'That was your reaction time. ' : '') + (tall() ? 'Eleven live projects. Tap any phone to pick it up.' : s.text)]; }
   if (s.name === 'Grid' && xr?.mode) return [s.title, 'Use the buttons on this panel, or push a thumbstick, to travel. Point at things to pick them up.'];
   if (s.name === 'Crashes') return [[s.title, 'Find the signal', 'Fix the root cause', 'The comeback'][storm.step], [s.text, 'The same dots, sorted. Much of it is network noise. The red slice is the real problem.', 'One good fix can clear a whole family of crashes at once. Those are the red dots flying out.', 'Fix, release, measure, repeat, and stability climbs. This curve is an illustration, not real data.'][storm.step]];
   if (s.name === 'Architecture' && modules.clean) return ['Clean modules', 'How I rebuild an app: screens, rules and data kept apart, with state in Bloc and Cubit and one Dio network layer.'];
@@ -149,7 +149,7 @@ function act(by) {
 /* ---------- Picking phones up ---------- */
 function pick(p) {
   if (apps.held === p) { apps.next(p); sound.note(740, { long: .3, vol: .07 }); return; }
-  const a = p.userData.app; $('cardName').textContent = a.name; $('cardTag').textContent = a.tag; $('cardBlurb').textContent = a.blurb; $('cardLink').href = a.url; $('card').hidden = false; document.body.classList.add('holding'); sound.note(440, { long: .8 });
+  const a = p.userData.app; $('cardName').textContent = a.name; $('cardTag').textContent = a.tag; $('cardBlurb').textContent = a.blurb; $('cardLink').href = a.url; $('cardLink').textContent = a.link; $('card').hidden = false; document.body.classList.add('holding'); sound.note(440, { long: .8 });
   if (xr.mode) { const m = camera.matrixWorld.clone(), pos = V(.02, -.06, -.55).applyMatrix4(m), me = V(0, 0, 0).setFromMatrixPosition(m), q = new T.Quaternion().setFromEuler(new T.Euler(0, Math.atan2(me.x - pos.x, me.z - pos.z), 0)); apps.hold(p, () => ({ pos, quat: q, h: .24 })); xr.draw(a.name, a.blurb + ' Select the phone for its next screen, squeeze to put it back.', 'Put back'); return; }
   apps.hold(p, () => {
     const d = 1.25, hgt = 2 * d * Math.tan(camera.fov * Math.PI / 360), h = hgt * .74;
