@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://neesarg-darji.netlify.app/sitemap.xml
